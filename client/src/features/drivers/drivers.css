@@ -1,27 +1,55 @@
 /* =====================================================================
    Driver management (pages/DriverPage.jsx and features/drivers/*)
    Everything is prefixed dr- and scoped under .dr-page (dialogs render
-   outside it, so their classes are prefixed and scoped on their own).
-   Palette matches routes.css: deep navy, restrained gold, neutral surfaces.
+   outside it in some cases, so .dr-overlay is scoped on its own).
+   Phase 5.3.2: dark theme. Opaque surfaces for dense data (glassmorphism
+   is deferred). Neon green is the primary accent, gold is a restrained
+   secondary accent. All colours come from the Phase 1 / 5.2 tokens in
+   styles/tokens.css.
+
+   Shared file: features/recruitment imports this stylesheet, and its
+   driver-registration dialog uses the .dr-overlay / .dr-dialog / .dr-form
+   classes defined here. Those rules therefore must not depend on .dr-page.
+
+   Specificity notes:
+   - design-system.css loads after this file and styles .bm-btn and
+     .bm-alert as dark. This file only adds what the shared primitives do
+     not provide (ghost / danger / danger-solid buttons). The old navy
+     primary-button overrides were removed.
    ===================================================================== */
+
+/* ---- Dark canvas for this page only ----
+   The legacy .bm-main canvas is intentionally left alone. While the
+   Drivers page is mounted, the canvas turns dark and the focus ring
+   switches back to neon. Kept as a single, un-grouped selector: :has()
+   inside a selector list would invalidate the whole list in browsers that
+   lack :has(). */
+.bm-main:has(.dr-page) {
+  background: var(--bm-ambient-canvas);
+  color: var(--bm-color-text-secondary);
+  color-scheme: dark;
+  --bm-focus-ring-color: var(--bm-focus-ring-color-on-dark);
+  --bm-focus-field-ring-width: 0px;
+}
 
 .dr-page,
 .dr-overlay {
-  --dr-navy: #0b1b3a;
-  --dr-navy-2: #11295a;
-  --dr-gold: #c9a24d;
-  --dr-surface: #ffffff;
-  --dr-subtle: #fafbfc;
-  --dr-border: #e6e8ec;
-  --dr-border-strong: #d5d9e0;
-  --dr-text: #101828;
-  --dr-text-2: #475467;
-  --dr-text-3: #667085;
-  --dr-selected: #f1f4fb;
-  --dr-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --dr-glow:
-    0 0 0 3px rgba(17, 41, 90, 0.14), 0 0 14px rgba(201, 162, 77, 0.22);
-  color-scheme: light;
+  --dr-surface: var(--bm-color-surface);
+  --dr-raised: var(--bm-color-surface-raised);
+  --dr-subtle: var(--bm-color-bg-subtle);
+  --dr-hover: var(--bm-color-surface-hover);
+  --dr-border: var(--bm-color-border);
+  --dr-border-strong: var(--bm-color-border-strong);
+  --dr-text: var(--bm-color-text);
+  --dr-text-2: var(--bm-color-text-secondary);
+  --dr-text-3: var(--bm-color-text-muted);
+  --dr-accent: var(--bm-color-accent);
+  --dr-accent-text: var(--bm-color-accent-hover);
+  --dr-selected: var(--bm-color-primary-soft);
+  --dr-shadow: var(--bm-shadow-sm);
+  --dr-glow: var(--bm-focus-glow);
+  --bm-focus-ring-color: var(--bm-focus-ring-color-on-dark);
+  color-scheme: dark;
 }
 
 .dr-page {
@@ -59,31 +87,31 @@
   }
 }
 
-/* ---- Tones ---- */
+/* ---- Tones (semantic tone tokens; every badge keeps its text label) ---- */
 .dr-tone-green {
-  --t-bg: #ecfdf3;
-  --t-fg: #067647;
-  --t-bd: #abefc6;
+  --t-bg: var(--bm-tone-success-bg);
+  --t-fg: var(--bm-tone-success-fg);
+  --t-bd: var(--bm-tone-success-bd);
 }
 .dr-tone-amber {
-  --t-bg: #fffaeb;
-  --t-fg: #b54708;
-  --t-bd: #fedf89;
+  --t-bg: var(--bm-tone-warning-bg);
+  --t-fg: var(--bm-tone-warning-fg);
+  --t-bd: var(--bm-tone-warning-bd);
 }
 .dr-tone-red {
-  --t-bg: #fef3f2;
-  --t-fg: #b42318;
-  --t-bd: #fecdca;
+  --t-bg: var(--bm-tone-danger-bg);
+  --t-fg: var(--bm-tone-danger-fg);
+  --t-bd: var(--bm-tone-danger-bd);
 }
 .dr-tone-grey {
-  --t-bg: #f2f4f7;
-  --t-fg: #344054;
-  --t-bd: #d0d5dd;
+  --t-bg: var(--bm-tone-neutral-bg);
+  --t-fg: var(--bm-tone-neutral-fg);
+  --t-bd: var(--bm-tone-neutral-bd);
 }
 .dr-tone-navy {
-  --t-bg: #eef2fa;
-  --t-fg: #11295a;
-  --t-bd: #d3dcf0;
+  --t-bg: var(--bm-tone-info-bg);
+  --t-fg: var(--bm-tone-info-fg);
+  --t-bd: var(--bm-tone-info-bd);
 }
 .dr-badge {
   display: inline-flex;
@@ -107,10 +135,11 @@
   background: currentColor;
   border-radius: 50%;
 }
+/* Archived: transparent fill, dashed border, no status dot. */
 .dr-badge-archived {
-  --t-bg: #ffffff;
-  --t-fg: #667085;
-  --t-bd: #98a2b3;
+  --t-bg: transparent;
+  --t-fg: var(--bm-color-text-secondary);
+  --t-bd: var(--bm-color-border-hover);
   border-style: dashed;
 }
 .dr-badge-archived::before {
@@ -122,51 +151,31 @@
   gap: 6px;
 }
 
-/* ---- Buttons (built on the shared .bm-btn) ---- */
-.dr-page .bm-btn,
-.dr-overlay .bm-btn {
-  transition:
-    background-color 0.17s,
-    border-color 0.17s,
-    box-shadow 0.17s,
-    transform 0.17s,
-    filter 0.17s;
+/* ---- Buttons (built on the shared .bm-btn, which is dark) ----
+   Primary and default buttons come entirely from design-system.css. */
+.dr-page .bm-btn:hover:not(:disabled),
+.dr-overlay .bm-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
 }
 .dr-page .bm-btn svg,
 .dr-overlay .bm-btn svg {
   flex: none;
 }
-.dr-page .bm-btn:hover:not(:disabled),
-.dr-overlay .bm-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 3px 8px rgba(16, 24, 40, 0.1);
-}
 .dr-page .bm-btn:focus-visible,
 .dr-overlay .bm-btn:focus-visible,
-.dr-page .dr-row:focus-visible,
-.dr-page .dr-mon-row:focus-visible,
 .dr-page .dr-sum:focus-visible,
 .dr-page .dr-tab:focus-visible,
 .dr-overlay .dr-icon-btn:focus-visible,
 .dr-page .dr-icon-btn:focus-visible,
 .dr-page .dr-toast-close:focus-visible {
-  outline: 2px solid var(--dr-navy-2);
+  outline: var(--bm-focus-ring-width) solid var(--bm-focus-ring-color);
   outline-offset: 2px;
 }
-.dr-page .bm-btn-primary,
-.dr-overlay .bm-btn-primary {
-  color: #fff;
-  background: var(--dr-navy);
-  border-color: var(--dr-navy);
-}
-.dr-page .bm-btn-primary:hover:not(:disabled),
-.dr-overlay .bm-btn-primary:hover:not(:disabled) {
-  background: var(--dr-navy-2);
-  border-color: var(--dr-navy-2);
-  filter: brightness(1.06);
-  box-shadow:
-    0 4px 14px rgba(11, 27, 58, 0.28),
-    0 0 12px rgba(201, 162, 77, 0.28);
+/* Rows sit inside panels that clip overflow, so their ring is drawn inward. */
+.dr-page .dr-row:focus-visible,
+.dr-page .dr-mon-row:focus-visible {
+  outline: var(--bm-focus-ring-width) solid var(--bm-focus-ring-color);
+  outline-offset: -2px;
 }
 .dr-page .dr-btn-ghost {
   color: var(--dr-text-2);
@@ -175,28 +184,47 @@
   box-shadow: none;
 }
 .dr-page .dr-btn-ghost:hover:not(:disabled) {
-  background: #eef0f3;
+  color: var(--dr-text);
+  background: var(--dr-hover);
   border-color: transparent;
-  box-shadow: none;
 }
+
+/* Danger (outline): light-red text on an opaque dark-red tint. */
 .dr-page .dr-btn-danger,
 .dr-overlay .dr-btn-danger {
-  color: #b42318;
-  border-color: #fecdca;
+  color: var(--bm-feedback-danger-text);
+  background: var(--bm-feedback-danger-bg);
+  border-color: var(--bm-feedback-danger-border);
 }
-.dr-page .dr-btn-danger:hover:not(:disabled) {
-  background: #fef3f2;
-  border-color: #fda29b;
+.dr-page .dr-btn-danger:hover:not(:disabled),
+.dr-page .dr-btn-danger:active:not(:disabled),
+.dr-overlay .dr-btn-danger:hover:not(:disabled),
+.dr-overlay .dr-btn-danger:active:not(:disabled) {
+  color: #fecaca;
+  background: color-mix(
+    in srgb,
+    var(--bm-color-danger) 20%,
+    var(--bm-feedback-danger-bg)
+  );
+  border-color: var(--bm-color-danger);
 }
+
+/* Danger (solid): the destructive confirm button. */
+.dr-page .dr-btn-danger-solid,
 .dr-overlay .dr-btn-danger-solid {
   color: #fff;
   background: #d92d20;
   border-color: #d92d20;
 }
-.dr-overlay .dr-btn-danger-solid:hover:not(:disabled) {
+.dr-page .dr-btn-danger-solid:hover:not(:disabled),
+.dr-page .dr-btn-danger-solid:active:not(:disabled),
+.dr-overlay .dr-btn-danger-solid:hover:not(:disabled),
+.dr-overlay .dr-btn-danger-solid:active:not(:disabled) {
+  color: #fff;
   background: #b42318;
   border-color: #b42318;
 }
+
 .dr-page .dr-icon-btn,
 .dr-overlay .dr-icon-btn {
   display: grid;
@@ -211,14 +239,15 @@
   border-radius: 8px;
   cursor: pointer;
   transition:
-    background-color 0.17s,
-    color 0.17s;
+    background-color var(--bm-duration-fast) var(--bm-ease),
+    color var(--bm-duration-fast) var(--bm-ease);
 }
 .dr-page .dr-icon-btn:hover:not(:disabled),
 .dr-overlay .dr-icon-btn:hover:not(:disabled) {
   color: var(--dr-text);
-  background: #eef0f3;
+  background: var(--dr-raised);
 }
+.dr-page .dr-icon-btn:disabled,
 .dr-overlay .dr-icon-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -243,7 +272,7 @@
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.02em;
-  color: var(--dr-navy);
+  color: var(--dr-text);
 }
 .dr-subtitle {
   max-width: 60ch;
@@ -259,7 +288,7 @@
   font-weight: 500;
   color: var(--dr-text-2);
   background: var(--dr-surface);
-  border: 1px solid var(--dr-border);
+  border: 1px solid var(--dr-border-strong);
   border-radius: 999px;
 }
 .dr-header-actions {
@@ -302,6 +331,7 @@
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
+  color: var(--dr-text);
   font-variant-numeric: tabular-nums;
 }
 .dr-stat-note {
@@ -333,17 +363,17 @@
   border-bottom: 2px solid transparent;
   cursor: pointer;
   transition:
-    color 0.17s,
-    border-color 0.17s,
-    background-color 0.17s;
+    color var(--bm-duration-fast) var(--bm-ease),
+    border-color var(--bm-duration-fast) var(--bm-ease),
+    background-color var(--bm-duration-fast) var(--bm-ease);
 }
 .dr-page .dr-tab:hover {
   color: var(--dr-text);
-  background: var(--dr-subtle);
+  background: var(--dr-surface);
 }
 .dr-page .dr-tab.is-active {
-  color: var(--dr-navy);
-  border-bottom-color: var(--dr-gold);
+  color: var(--dr-text);
+  border-bottom-color: var(--dr-accent);
 }
 .dr-tabpanel {
   animation: dr-rise 0.22s ease-out;
@@ -362,7 +392,7 @@
   min-width: 0;
 }
 
-/* ---- Panels ---- */
+/* ---- Panels (opaque) ---- */
 .dr-panel {
   position: relative;
   overflow: hidden;
@@ -415,41 +445,60 @@
   font: inherit;
   font-size: 14px;
   color: var(--dr-text);
-  background-color: var(--dr-surface);
+  background-color: var(--dr-subtle);
   border: 1px solid var(--dr-border-strong);
   border-radius: 8px;
-  box-shadow: var(--dr-shadow);
+  box-shadow: none;
   transition:
-    border-color 0.17s,
-    box-shadow 0.17s;
+    border-color var(--bm-duration-fast) var(--bm-ease),
+    box-shadow var(--bm-duration-base) var(--bm-ease);
 }
 .dr-page .dr-input::placeholder,
 .dr-overlay .dr-input::placeholder {
-  color: #98a2b3;
+  color: var(--dr-text-3);
+  opacity: 0.8;
 }
+.dr-page .dr-input:hover:not(:disabled),
+.dr-overlay .dr-input:hover:not(:disabled) {
+  border-color: var(--bm-color-border-hover);
+}
+/* Border and glow carry focus; the transparent outline keeps a visible
+   ring in forced-colours mode. */
 .dr-page .dr-input:focus-visible,
 .dr-overlay .dr-input:focus-visible {
-  outline: none;
-  border-color: var(--dr-navy-2);
+  outline: 2px solid transparent;
+  border-color: var(--bm-color-primary);
   box-shadow: var(--dr-glow);
 }
 .dr-page .dr-input:disabled,
 .dr-overlay .dr-input:disabled {
-  color: var(--dr-text-3);
-  background-color: #f2f4f7;
+  color: var(--bm-color-text-disabled);
+  background-color: var(--bm-color-bg);
+  border-color: var(--dr-border);
   cursor: not-allowed;
 }
+.dr-page .dr-input[aria-invalid="true"],
 .dr-overlay .dr-input[aria-invalid="true"] {
-  border-color: #d92d20;
+  border-color: var(--bm-color-danger);
 }
+.dr-page .dr-input[aria-invalid="true"]:focus-visible,
+.dr-overlay .dr-input[aria-invalid="true"]:focus-visible {
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.22);
+}
+/* Select arrow: stroke is #8b968f (--bm-color-text-muted), visible on dark. */
 .dr-page .dr-select,
 .dr-overlay .dr-select {
   padding-right: 34px;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b968f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
   cursor: pointer;
+}
+.dr-page .dr-select option,
+.dr-overlay .dr-select option {
+  color: var(--dr-text);
+  background-color: var(--dr-surface);
 }
 .dr-field-hint {
   margin-top: 6px !important;
@@ -459,7 +508,7 @@
 .dr-field-error {
   margin-top: 6px !important;
   font-size: 12.5px;
-  color: #b42318;
+  color: var(--bm-feedback-danger-text);
 }
 .dr-search {
   position: relative;
@@ -469,7 +518,7 @@
   top: 50%;
   left: 12px;
   transform: translateY(-50%);
-  color: #98a2b3;
+  color: var(--dr-text-3);
   pointer-events: none;
 }
 .dr-page .dr-search-input {
@@ -511,7 +560,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  transition: opacity 0.17s;
+  transition: opacity var(--bm-duration-base) var(--bm-ease);
 }
 .dr-list-panel[aria-busy="true"] .dr-list {
   opacity: 0.55;
@@ -538,9 +587,8 @@
   border-left: 3px solid transparent;
   cursor: pointer;
   transition:
-    background-color 0.17s,
-    border-color 0.17s,
-    box-shadow 0.17s;
+    background-color var(--bm-duration-fast) var(--bm-ease),
+    border-color var(--bm-duration-fast) var(--bm-ease);
 }
 .dr-page .dr-row {
   grid-template-columns: minmax(0, 1fr) auto;
@@ -550,15 +598,12 @@
 }
 .dr-page .dr-row:hover,
 .dr-page .dr-mon-row:hover {
-  background: var(--dr-subtle);
-  border-left-color: #dccaa0;
+  background: var(--dr-raised);
+  border-left-color: var(--bm-color-accent-border);
 }
 .dr-page .dr-row.is-selected {
   background: var(--dr-selected);
-  border-left-color: var(--dr-gold);
-  box-shadow:
-    inset 0 0 0 1px rgba(17, 41, 90, 0.1),
-    0 0 14px rgba(201, 162, 77, 0.18);
+  border-left-color: var(--dr-accent);
 }
 .dr-row-main,
 .dr-mon-expiry {
@@ -575,6 +620,7 @@
 }
 .dr-row-name {
   font-weight: 600;
+  color: var(--dr-text);
   overflow-wrap: anywhere;
 }
 .dr-row-sub {
@@ -597,6 +643,7 @@
 }
 .dr-mon-date {
   font-weight: 500;
+  color: var(--dr-text);
 }
 
 /* ---- Monitoring summary ---- */
@@ -632,19 +679,18 @@
   box-shadow: var(--dr-shadow);
   cursor: pointer;
   transition:
-    box-shadow 0.17s,
-    transform 0.17s,
-    background-color 0.17s;
+    box-shadow var(--bm-duration-base) var(--bm-ease),
+    transform var(--bm-duration-fast) var(--bm-ease),
+    background-color var(--bm-duration-fast) var(--bm-ease);
 }
 .dr-page .dr-sum:hover {
   transform: translateY(-1px);
-  background: var(--dr-subtle);
+  background: var(--dr-raised);
 }
+/* Active: the translucent tone tint is layered over the opaque surface. */
 .dr-page .dr-sum.is-active {
-  background: var(--t-bg);
-  box-shadow:
-    0 0 0 1px var(--t-bd),
-    0 0 14px rgba(201, 162, 77, 0.2);
+  background: linear-gradient(var(--t-bg), var(--t-bg)), var(--dr-surface);
+  box-shadow: 0 0 0 1px var(--t-bd);
 }
 .dr-sum-label {
   font-size: 13px;
@@ -658,6 +704,7 @@
   font-size: 26px;
   font-weight: 600;
   letter-spacing: -0.02em;
+  color: var(--dr-text);
   font-variant-numeric: tabular-nums;
 }
 .dr-sum-note {
@@ -701,7 +748,7 @@
   display: block;
   width: 35%;
   height: 100%;
-  background: var(--dr-gold);
+  background: var(--dr-accent);
   border-radius: 999px;
   animation: dr-sweep 1.1s ease-in-out infinite;
 }
@@ -736,7 +783,7 @@
 .dr-skel {
   display: block;
   height: 12px;
-  background: #eceef2;
+  background: var(--dr-raised);
   border-radius: 6px;
   animation: dr-pulse 1.4s ease-in-out infinite;
 }
@@ -770,15 +817,15 @@
   width: 46px;
   height: 46px;
   margin-bottom: 6px;
-  color: var(--dr-navy);
-  background: #eef2fa;
-  border: 1px solid #d3dcf0;
+  color: var(--bm-color-primary);
+  background: var(--bm-color-primary-soft);
+  border: 1px solid var(--bm-color-primary-border);
   border-radius: 12px;
 }
 .dr-state-icon-red {
-  color: #b42318;
-  background: #fef3f2;
-  border-color: #fecdca;
+  color: var(--bm-tone-danger-fg);
+  background: var(--bm-tone-danger-bg);
+  border-color: var(--bm-tone-danger-bd);
 }
 .dr-page .dr-state-title {
   font-size: 15px;
@@ -816,7 +863,7 @@
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: var(--dr-navy);
+  color: var(--dr-text);
   overflow-wrap: anywhere;
 }
 .dr-detail-sub {
@@ -869,11 +916,14 @@
 }
 .dr-dl dd {
   min-width: 0;
+  color: var(--dr-text);
   overflow-wrap: anywhere;
 }
+/* License card: the translucent tone tint is layered over the opaque surface
+   (no gradient to white). */
 .dr-license {
   padding: 16px 18px;
-  background: linear-gradient(180deg, var(--t-bg), #fff 90%);
+  background: linear-gradient(var(--t-bg), var(--t-bg)), var(--dr-surface);
   border: 1px solid var(--t-bd);
   border-left: 4px solid var(--t-fg);
   border-radius: 12px;
@@ -895,7 +945,7 @@
   font-size: 18px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--dr-navy);
+  color: var(--dr-text);
   overflow-wrap: anywhere;
 }
 .dr-license-grid {
@@ -905,6 +955,7 @@
 }
 .dr-license-value {
   font-weight: 600;
+  color: var(--dr-text);
 }
 .dr-license-message {
   margin-top: 12px !important;
@@ -925,7 +976,7 @@
 }
 .dr-qual-note {
   font-weight: 500;
-  color: #b42318;
+  color: var(--bm-feedback-danger-text);
 }
 .dr-actions {
   display: flex;
@@ -936,13 +987,17 @@
   margin-top: 10px !important;
 }
 
-/* ---- Dialogs, drawer, confirmation ---- */
+/* ---- Dialogs, drawer, confirmation ----
+   Also used by the Recruitment driver-registration dialog, which renders
+   outside .dr-page. The scrim is the shared overlay token. Dark panels on a
+   dark scrim need an explicit edge, so every dialog gets a visible 1px
+   border plus the shared elevation shadow. */
 .dr-overlay {
   position: fixed;
   inset: 0;
   z-index: 200;
   display: flex;
-  background: rgba(8, 20, 44, 0.45);
+  background: var(--bm-color-overlay);
   animation: dr-fade 0.2s ease-out;
 }
 .dr-overlay.is-closing {
@@ -961,17 +1016,19 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  color: var(--dr-text);
+  color: var(--dr-text-2);
   font-size: 14px;
   line-height: 1.5;
   text-align: left;
   background: var(--dr-surface);
+  border: 1px solid var(--dr-border-strong);
   outline: none;
 }
 .dr-dialog-drawer {
   width: min(520px, 100%);
   height: 100%;
-  box-shadow: -12px 0 32px -8px rgba(16, 24, 40, 0.2);
+  border-width: 0 0 0 1px;
+  box-shadow: var(--bm-elevation-3);
   animation: dr-slide 0.22s ease-out;
 }
 .dr-dialog-modal,
@@ -979,7 +1036,7 @@
   width: min(520px, 100%);
   max-height: 100%;
   border-radius: 14px;
-  box-shadow: 0 24px 48px -12px rgba(16, 24, 40, 0.3);
+  box-shadow: var(--bm-elevation-3);
   animation: dr-rise 0.22s ease-out;
 }
 .dr-dialog-confirm {
@@ -1030,7 +1087,7 @@
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: var(--dr-navy);
+  color: var(--dr-text);
   overflow-wrap: anywhere;
 }
 .dr-dialog-sub {
@@ -1097,29 +1154,34 @@
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
+  color: var(--dr-text);
+  background: var(--dr-subtle);
   border: 1px solid var(--dr-border-strong);
   border-radius: 10px;
   cursor: pointer;
   transition:
-    background-color 0.17s,
-    border-color 0.17s,
-    box-shadow 0.17s;
+    background-color var(--bm-duration-fast) var(--bm-ease),
+    border-color var(--bm-duration-fast) var(--bm-ease);
+}
+.dr-radio:hover {
+  border-color: var(--bm-color-border-hover);
 }
 .dr-radio input {
   margin: 0;
-  accent-color: var(--dr-navy-2);
+  accent-color: var(--bm-color-primary);
 }
 .dr-radio:has(input:checked) {
   background: var(--dr-selected);
-  border-color: var(--dr-navy-2);
-  box-shadow: 0 0 10px rgba(201, 162, 77, 0.2);
+  border-color: var(--bm-color-primary);
 }
 .dr-radio:has(input:focus-visible) {
-  outline: 2px solid var(--dr-navy-2);
+  outline: var(--bm-focus-ring-width) solid var(--bm-focus-ring-color);
   outline-offset: 2px;
 }
 
-/* ---- Toast ---- */
+/* ---- Toast ----
+   Raised dark surface with a strong border and elevation, so it stays
+   clearly separate from the near-black page. Neon icon marks success. */
 .dr-toast-region {
   position: fixed;
   left: 50%;
@@ -1137,15 +1199,16 @@
   gap: 10px;
   padding: 10px 12px 10px 14px;
   font-size: 14px;
-  color: #fff;
-  background: var(--dr-navy);
+  color: var(--dr-text);
+  background: var(--dr-raised);
+  border: 1px solid var(--bm-color-border-hover);
   border-radius: 10px;
-  box-shadow: 0 12px 28px -8px rgba(8, 20, 44, 0.5);
+  box-shadow: var(--bm-elevation-2);
   pointer-events: auto;
   animation: dr-rise 0.2s ease-out;
 }
 .dr-toast svg {
-  color: var(--dr-gold);
+  color: var(--bm-color-primary);
 }
 .dr-toast-close {
   display: grid;
@@ -1154,15 +1217,15 @@
   height: 24px;
   margin-left: auto;
   padding: 0;
-  color: #c7d3ea;
+  color: var(--dr-text-3);
   background: transparent;
   border: 0;
   border-radius: 6px;
   cursor: pointer;
 }
 .dr-toast-close:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.12);
+  color: var(--dr-text);
+  background: var(--dr-hover);
 }
 
 /* ---- Responsive ---- */
@@ -1267,6 +1330,7 @@
   }
   .dr-dialog-drawer {
     width: 100%;
+    border-width: 0;
     box-shadow: none;
   }
   .dr-detail-head,

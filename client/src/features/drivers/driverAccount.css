@@ -1,5 +1,12 @@
 /* Driver account linking (features/drivers/DriverAccountLink.jsx).
-   Uses the --dr-* tokens from drivers.css; everything is prefixed dr-acct-. */
+   Uses the --dr-* tokens from drivers.css (declared on .dr-page and
+   .dr-overlay, so they apply inside the profile panel and the drawer).
+   Everything is prefixed dr-acct-.
+
+   Phase 5.3.2: dark theme. The linked / not-linked boxes use the semantic
+   tone tokens; each translucent tint is layered over the opaque surface so
+   the box stays opaque. Buttons (.bm-btn, .dr-btn-danger, .dr-btn-danger-solid)
+   and the confirm dialog are styled in drivers.css / design-system.css. */
 
 .dr-acct {
   display: flex;
@@ -29,20 +36,25 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px 14px;
+  color: var(--dr-text-2);
   background: var(--dr-subtle);
   border: 1px solid var(--dr-border);
   border-left: 4px solid var(--dr-border-strong);
   border-radius: 10px;
 }
 .dr-acct-status.is-linked {
-  background: #ecfdf3;
-  border-color: #abefc6;
-  border-left-color: #067647;
+  background:
+    linear-gradient(var(--bm-tone-success-bg), var(--bm-tone-success-bg)),
+    var(--dr-surface);
+  border-color: var(--bm-tone-success-bd);
+  border-left-color: var(--bm-tone-success-fg);
 }
 .dr-acct-status.is-unlinked {
-  background: #fffaeb;
-  border-color: #fedf89;
-  border-left-color: #b54708;
+  background:
+    linear-gradient(var(--bm-tone-warning-bg), var(--bm-tone-warning-bg)),
+    var(--dr-surface);
+  border-color: var(--bm-tone-warning-bd);
+  border-left-color: var(--bm-tone-warning-fg);
 }
 .dr-acct-status-label {
   display: inline-flex;
@@ -51,10 +63,10 @@
   font-weight: 600;
 }
 .dr-acct-status.is-linked .dr-acct-status-label {
-  color: #067647;
+  color: var(--bm-tone-success-fg);
 }
 .dr-acct-status.is-unlinked .dr-acct-status-label {
-  color: #b54708;
+  color: var(--bm-tone-warning-fg);
 }
 .dr-acct-info {
   display: grid;
@@ -69,6 +81,7 @@
 .dr-acct-info dd {
   margin: 0;
   font-weight: 500;
+  color: var(--dr-text);
   overflow-wrap: anywhere;
 }
 .dr-acct-form {
