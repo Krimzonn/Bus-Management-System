@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 // Accessible modal used for the details drawer, the form and confirmations.
 // A shared stack means that when dialogs are nested only the top one reacts to
-// Escape and Tab. `children` may be a function receiving close(), which plays a
+// Escape and Tab. children may be a function receiving close(), which plays a
 // short exit animation before calling onClose.
 
 const stack = [];
@@ -17,39 +17,30 @@ export default function ScheduleDialog({
   describedBy,
   onClose,
   dismissible = true,
-  variant = "modal", // "modal" | "drawer" | "confirm"
+  variant = "modal",
   children,
 }) {
   const panelRef = useRef(null);
-  const closeRef = useRef(onClose);
-  const dismissibleRef = useRef(dismissible);
-  const timerRef = useRef(null);
   const [closing, setClosing] = useState(false);
 
-  useEffect(() => {
-    closeRef.current = onClose;
-    dismissibleRef.current = dismissible;
-  });
-
   const requestClose = useCallback(() => {
-    if (timerRef.current) return;
-    setClosing(true);
-    timerRef.current = setTimeout(() => {
-      timerRef.current = null;
-      closeRef.current();
-      setClosing(false);
-    }, EXIT_MS);
-  }, []);
+    if (closing) return;
 
-  useEffect(() => () => clearTimeout(timerRef.current), []);
+    setClosing(true);
+    setTimeout(() => {
+      onClose();
+    }, EXIT_MS);
+  }, [closing, onClose]);
 
   useEffect(() => {
     const token = {};
     const previouslyFocused = document.activeElement;
+
     if (stack.length === 0) {
       savedOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
     }
+
     stack.push(token);
 
     const panel = panelRef.current;
@@ -58,15 +49,18 @@ export default function ScheduleDialog({
 
     function handleKeyDown(event) {
       if (stack[stack.length - 1] !== token) return;
+
       if (event.key === "Escape") {
         event.preventDefault();
-        if (dismissibleRef.current) requestClose();
+        if (dismissible) requestClose();
         return;
       }
+
       if (event.key !== "Tab" || !panelRef.current) return;
 
       const focusable = panelRef.current.querySelectorAll(FOCUSABLE);
       if (focusable.length === 0) return;
+
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
 
@@ -83,22 +77,33 @@ export default function ScheduleDialog({
     }
 
     document.addEventListener("keydown", handleKeyDown);
+
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+
       const index = stack.indexOf(token);
       if (index !== -1) stack.splice(index, 1);
-      if (stack.length === 0) document.body.style.overflow = savedOverflow;
-      if (previouslyFocused instanceof HTMLElement && document.contains(previouslyFocused)) {
+
+      if (stack.length === 0) {
+        document.body.style.overflow = savedOverflow;
+      }
+
+      if (
+        previouslyFocused instanceof HTMLElement &&
+        document.contains(previouslyFocused)
+      ) {
         previouslyFocused.focus();
       }
     };
-  }, [requestClose]);
+  }, [requestClose, dismissible]);
 
   return (
     <div
       className={`sc-overlay sc-overlay-${variant}${closing ? " is-closing" : ""}`}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && dismissible) requestClose();
+        if (event.target === event.currentTarget && dismissible) {
+          requestClose();
+        }
       }}
     >
       <div

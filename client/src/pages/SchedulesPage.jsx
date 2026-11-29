@@ -167,7 +167,11 @@ export default function SchedulesPage({ user }) {
   useEffect(() => {
     if (!mode) return undefined;
     let cancelled = false;
-    setList((current) => ({ ...current, loading: true, error: "" }));
+    Promise.resolve().then(() => {
+      if (!cancelled) {
+        setList((current) => ({ ...current, loading: true, error: "" }));
+      }
+    });
     api
       .list({
         ...scope,
@@ -198,24 +202,15 @@ export default function SchedulesPage({ user }) {
     };
   }, [mode, api, scope, applied.status, page, reloadKey]);
 
-  // If the current page no longer exists (e.g. after cancelling the last row), step back.
-  useEffect(() => {
-    if (
-      !list.loading &&
-      !list.error &&
-      list.items.length === 0 &&
-      list.total > 0 &&
-      page > 1
-    ) {
-      setPage(Math.max(1, Math.ceil(list.total / PAGE_SIZE)));
-    }
-  }, [list, page]);
-
   /* ---- Status summaries: the list endpoint's `total` for each status ---- */
   useEffect(() => {
     if (!mode) return undefined;
     let cancelled = false;
-    setStats((current) => ({ ...current, loading: true }));
+    Promise.resolve().then(() => {
+      if (!cancelled) {
+        setStats((current) => ({ ...current, loading: true }));
+      }
+    });
     Promise.all(
       SCHEDULE_STATUSES.map((status) =>
         api
