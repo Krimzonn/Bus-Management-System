@@ -1,24 +1,53 @@
 /* =====================================================================
    Route management (pages/RoutesPage.jsx and features/routes/*)
    Everything is prefixed rt- and scoped under .rt-page so no other page is
-   affected. Palette: deep navy, restrained gold, white and light grey.
+   affected. Phase 5.3 Batch 1: dark theme. Opaque surfaces for dense data
+   (glassmorphism is deferred to Phase 5.6). Neon green is the primary
+   accent, gold is a restrained secondary accent. All colours come from the
+   Phase 1 / 5.2 tokens in styles/tokens.css.
+
+   Specificity notes:
+   - design-system.css loads after this file and styles .bm-btn, .bm-alert
+     and friends as dark. Module rules here only add what the shared
+     primitives do not provide (ghost / danger / danger-solid buttons).
+     The old .rt-page .bm-btn-primary overrides were removed: they were
+     tied in specificity with the shared primary button and only added
+     contradictory navy colours.
+   - Dialogs, drawers and the toast render inside .rt-page (they are not
+     portaled), so .rt-page scoping applies to them too.
    ===================================================================== */
 
-.rt-page {
-  --rt-navy: #0b1b3a;
-  --rt-navy-2: #11295a;
-  --rt-gold: #c9a24d;
-  --rt-surface: #ffffff;
-  --rt-subtle: #fafbfc;
-  --rt-border: #e6e8ec;
-  --rt-border-strong: #d5d9e0;
-  --rt-text: #101828;
-  --rt-text-2: #475467;
-  --rt-text-3: #667085;
-  --rt-selected: #f1f4fb;
-  --rt-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+/* ---- Dark canvas for this page only ----
+   The legacy .bm-main canvas is still light and is intentionally left
+   alone. While the Routes page is mounted, the canvas turns dark and the
+   focus ring switches back to neon (index.css sets it to the dark-green
+   "on-light" colour inside .bm-main). Kept as a single, un-grouped
+   selector: :has() inside a selector list would invalidate the whole list
+   in browsers that lack :has(). Removed in the final cleanup batch. */
+.bm-main:has(.rt-page) {
+  background: var(--bm-ambient-canvas);
+  color: var(--bm-color-text-secondary);
+  color-scheme: dark;
+  --bm-focus-ring-color: var(--bm-focus-ring-color-on-dark);
+  --bm-focus-field-ring-width: 0px;
+}
 
-  color-scheme: light;
+.rt-page {
+  --rt-surface: var(--bm-color-surface);
+  --rt-raised: var(--bm-color-surface-raised);
+  --rt-subtle: var(--bm-color-bg-subtle);
+  --rt-hover: var(--bm-color-surface-hover);
+  --rt-border: var(--bm-color-border);
+  --rt-border-strong: var(--bm-color-border-strong);
+  --rt-text: var(--bm-color-text);
+  --rt-text-2: var(--bm-color-text-secondary);
+  --rt-text-3: var(--bm-color-text-muted);
+  --rt-accent: var(--bm-color-accent);
+  --rt-accent-text: var(--bm-color-accent-hover);
+  --rt-selected: var(--bm-color-primary-soft);
+  --rt-shadow: var(--bm-shadow-sm);
+
+  color-scheme: dark;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -50,25 +79,10 @@
   }
 }
 
-/* ---- Buttons (built on the shared .bm-btn) ---- */
+/* ---- Buttons (built on the shared .bm-btn, which is dark) ----
+   Primary and default buttons come entirely from design-system.css. */
 .rt-page .bm-btn svg {
   flex: none;
-}
-.rt-page .bm-btn:focus-visible,
-.rt-page .rt-icon-btn:focus-visible,
-.rt-page .rt-row:focus-visible,
-.rt-page .rt-toast-close:focus-visible {
-  outline: 2px solid var(--rt-navy-2);
-  outline-offset: 2px;
-}
-.rt-page .bm-btn-primary {
-  color: #fff;
-  background: var(--rt-navy);
-  border-color: var(--rt-navy);
-}
-.rt-page .bm-btn-primary:hover:not(:disabled) {
-  background: var(--rt-navy-2);
-  border-color: var(--rt-navy-2);
 }
 .rt-page .rt-btn-ghost {
   color: var(--rt-text-2);
@@ -77,26 +91,45 @@
   box-shadow: none;
 }
 .rt-page .rt-btn-ghost:hover:not(:disabled) {
-  background: #eef0f3;
+  color: var(--rt-text);
+  background: var(--rt-hover);
   border-color: transparent;
 }
+
+/* Danger (outline): light-red text on an opaque dark-red tint.
+   #fca5a5 on #2b1517 is well above 4.5:1. The hover/active rules are
+   one class deeper than the shared .bm-btn:hover / :active rules so the
+   danger colours survive the pressed state. */
 .rt-page .rt-btn-danger {
-  color: #b42318;
-  border-color: #fecdca;
+  color: var(--bm-feedback-danger-text);
+  background: var(--bm-feedback-danger-bg);
+  border-color: var(--bm-feedback-danger-border);
 }
-.rt-page .rt-btn-danger:hover:not(:disabled) {
-  background: #fef3f2;
-  border-color: #fda29b;
+.rt-page .rt-btn-danger:hover:not(:disabled),
+.rt-page .rt-btn-danger:active:not(:disabled) {
+  color: #fecaca;
+  background: color-mix(
+    in srgb,
+    var(--bm-color-danger) 20%,
+    var(--bm-feedback-danger-bg)
+  );
+  border-color: var(--bm-color-danger);
 }
+
+/* Danger (solid): the destructive confirm button. White on #d92d20 / #b42318
+   (no solid-danger token exists, so these two values stay literal). */
 .rt-page .rt-btn-danger-solid {
   color: #fff;
   background: #d92d20;
   border-color: #d92d20;
 }
-.rt-page .rt-btn-danger-solid:hover:not(:disabled) {
+.rt-page .rt-btn-danger-solid:hover:not(:disabled),
+.rt-page .rt-btn-danger-solid:active:not(:disabled) {
+  color: #fff;
   background: #b42318;
   border-color: #b42318;
 }
+
 .rt-page .rt-icon-btn {
   display: grid;
   place-items: center;
@@ -109,10 +142,18 @@
   border: 0;
   border-radius: 8px;
   cursor: pointer;
+  transition:
+    background-color var(--bm-duration-fast) var(--bm-ease),
+    color var(--bm-duration-fast) var(--bm-ease);
 }
 .rt-page .rt-icon-btn:hover:not(:disabled) {
   color: var(--rt-text);
-  background: #eef0f3;
+  background: var(--rt-raised);
+}
+.rt-page .rt-icon-btn:focus-visible,
+.rt-page .rt-toast-close:focus-visible {
+  outline: var(--bm-focus-ring-width) solid var(--bm-focus-ring-color);
+  outline-offset: 2px;
 }
 .rt-page .rt-icon-btn:disabled {
   opacity: 0.5;
@@ -138,7 +179,7 @@
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.02em;
-  color: var(--rt-navy);
+  color: var(--rt-text);
 }
 .rt-subtitle {
   max-width: 60ch;
@@ -154,7 +195,7 @@
   font-weight: 500;
   color: var(--rt-text-2);
   background: var(--rt-surface);
-  border: 1px solid var(--rt-border);
+  border: 1px solid var(--rt-border-strong);
   border-radius: 999px;
 }
 .rt-header-actions {
@@ -176,7 +217,7 @@
   min-width: 0;
 }
 
-/* ---- Panels ---- */
+/* ---- Panels (opaque) ---- */
 .rt-panel {
   position: relative;
   overflow: hidden;
@@ -218,37 +259,52 @@
   font: inherit;
   font-size: 14px;
   color: var(--rt-text);
-  background-color: var(--rt-surface);
+  background-color: var(--rt-subtle);
   border: 1px solid var(--rt-border-strong);
   border-radius: 8px;
-  box-shadow: var(--rt-shadow);
+  box-shadow: none;
   transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
+    border-color var(--bm-duration-fast) var(--bm-ease),
+    box-shadow var(--bm-duration-base) var(--bm-ease);
 }
 .rt-page .rt-input::placeholder {
-  color: #98a2b3;
+  color: var(--rt-text-3);
+  opacity: 0.8;
 }
+.rt-page .rt-input:hover:not(:disabled) {
+  border-color: var(--bm-color-border-hover);
+}
+/* Border and glow carry focus; the transparent outline keeps a visible
+   ring in forced-colours mode. */
 .rt-page .rt-input:focus-visible {
-  outline: none;
-  border-color: var(--rt-navy-2);
-  box-shadow: 0 0 0 3px rgba(17, 41, 90, 0.14);
+  outline: 2px solid transparent;
+  border-color: var(--bm-color-primary);
+  box-shadow: var(--bm-focus-glow);
 }
 .rt-page .rt-input:disabled {
-  color: var(--rt-text-3);
-  background-color: #f2f4f7;
+  color: var(--bm-color-text-disabled);
+  background-color: var(--bm-color-bg);
+  border-color: var(--rt-border);
   cursor: not-allowed;
 }
 .rt-page .rt-input[aria-invalid="true"] {
-  border-color: #d92d20;
+  border-color: var(--bm-color-danger);
 }
+.rt-page .rt-input[aria-invalid="true"]:focus-visible {
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.22);
+}
+/* Select arrow: stroke is #8b968f (--bm-color-text-muted), visible on dark. */
 .rt-page .rt-select {
   padding-right: 34px;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b968f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
   cursor: pointer;
+}
+.rt-page .rt-select option {
+  color: var(--rt-text);
+  background-color: var(--rt-surface);
 }
 .rt-field-hint {
   margin-top: 6px !important;
@@ -258,7 +314,7 @@
 .rt-field-error {
   margin-top: 6px !important;
   font-size: 12.5px;
-  color: #b42318;
+  color: var(--bm-feedback-danger-text);
 }
 .rt-search {
   position: relative;
@@ -268,7 +324,7 @@
   top: 50%;
   left: 12px;
   transform: translateY(-50%);
-  color: #98a2b3;
+  color: var(--rt-text-3);
   pointer-events: none;
 }
 .rt-page .rt-search-input {
@@ -334,10 +390,10 @@
   background: transparent;
   border: 0;
   cursor: pointer;
-  transition: background-color 0.12s;
+  transition: background-color var(--bm-duration-fast) var(--bm-ease);
 }
 .rt-page .rt-row:hover {
-  background: var(--rt-subtle);
+  background: var(--rt-raised);
 }
 .rt-page .rt-row.is-selected {
   background: var(--rt-selected);
@@ -347,7 +403,13 @@
   position: absolute;
   inset: 0 auto 0 0;
   width: 3px;
-  background: var(--rt-gold);
+  background: var(--rt-accent);
+}
+/* Negative offset: the list panel clips overflow, so an outward ring would
+   be cut off. */
+.rt-page .rt-row:focus-visible {
+  outline: var(--bm-focus-ring-width) solid var(--bm-focus-ring-color);
+  outline-offset: -2px;
 }
 .rt-row-main {
   display: flex;
@@ -365,10 +427,11 @@
   font-family: var(--mono, ui-monospace, Consolas, monospace);
   font-size: 13px;
   font-weight: 600;
-  color: var(--rt-navy);
+  color: var(--rt-accent-text);
 }
 .rt-row-name {
   font-weight: 600;
+  color: var(--rt-text);
   overflow-wrap: anywhere;
 }
 .rt-row-path {
@@ -377,21 +440,21 @@
   overflow-wrap: anywhere;
 }
 
-/* ---- Badges ---- */
+/* ---- Badges (semantic tone tokens; every badge keeps its text label) ---- */
 .rt-tone-green {
-  --t-bg: #ecfdf3;
-  --t-fg: #067647;
-  --t-bd: #abefc6;
+  --t-bg: var(--bm-tone-success-bg);
+  --t-fg: var(--bm-tone-success-fg);
+  --t-bd: var(--bm-tone-success-bd);
 }
 .rt-tone-red {
-  --t-bg: #fef3f2;
-  --t-fg: #b42318;
-  --t-bd: #fecdca;
+  --t-bg: var(--bm-tone-danger-bg);
+  --t-fg: var(--bm-tone-danger-fg);
+  --t-bd: var(--bm-tone-danger-bd);
 }
 .rt-tone-grey {
-  --t-bg: #f2f4f7;
-  --t-fg: #344054;
-  --t-bd: #d0d5dd;
+  --t-bg: var(--bm-tone-neutral-bg);
+  --t-fg: var(--bm-tone-neutral-fg);
+  --t-bd: var(--bm-tone-neutral-bd);
 }
 .rt-badge {
   display: inline-flex;
@@ -415,10 +478,13 @@
   background: currentColor;
   border-radius: 50%;
 }
+/* Archived: transparent fill, dashed border, no status dot. The shape
+   difference plus its "Archived" label keep it distinct from the
+   (filled, dotted) status badges. */
 .rt-badge-archived {
-  --t-bg: #ffffff;
-  --t-fg: #667085;
-  --t-bd: #98a2b3;
+  --t-bg: transparent;
+  --t-fg: var(--bm-color-text-secondary);
+  --t-bd: var(--bm-color-border-hover);
   border-style: dashed;
 }
 .rt-badge-archived::before {
@@ -466,7 +532,7 @@
   display: block;
   width: 35%;
   height: 100%;
-  background: var(--rt-gold);
+  background: var(--rt-accent);
   border-radius: 999px;
   animation: rt-sweep 1.1s ease-in-out infinite;
 }
@@ -501,7 +567,7 @@
 .rt-skel {
   display: block;
   height: 12px;
-  background: #eceef2;
+  background: var(--rt-raised);
   border-radius: 6px;
   animation: rt-pulse 1.4s ease-in-out infinite;
 }
@@ -531,15 +597,15 @@
   width: 46px;
   height: 46px;
   margin-bottom: 6px;
-  color: var(--rt-navy);
-  background: #eef2fa;
-  border: 1px solid #d3dcf0;
+  color: var(--bm-color-primary);
+  background: var(--bm-color-primary-soft);
+  border: 1px solid var(--bm-color-primary-border);
   border-radius: 12px;
 }
 .rt-state-icon-red {
-  color: #b42318;
-  background: #fef3f2;
-  border-color: #fecdca;
+  color: var(--bm-tone-danger-fg);
+  background: var(--bm-tone-danger-bg);
+  border-color: var(--bm-tone-danger-bd);
 }
 .rt-page .rt-state-title {
   font-size: 15px;
@@ -575,7 +641,7 @@
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: var(--rt-navy);
+  color: var(--rt-text);
   overflow-wrap: anywhere;
 }
 .rt-detail-sub {
@@ -601,14 +667,14 @@
   border-radius: 8px;
 }
 .rt-availability-ok {
-  color: #067647;
-  background: #ecfdf3;
-  border-color: #abefc6;
+  color: var(--bm-tone-success-fg);
+  background: var(--bm-tone-success-bg);
+  border-color: var(--bm-tone-success-bd);
 }
 .rt-availability-no {
-  color: #b42318;
-  background: #fef3f2;
-  border-color: #fecdca;
+  color: var(--bm-tone-danger-fg);
+  background: var(--bm-tone-danger-bg);
+  border-color: var(--bm-tone-danger-bd);
 }
 .rt-page .rt-section-title {
   margin: 0 0 10px;
@@ -644,6 +710,7 @@
 }
 .rt-dl dd {
   min-width: 0;
+  color: var(--rt-text);
   overflow-wrap: anywhere;
 }
 .rt-actions {
@@ -655,13 +722,16 @@
   margin-top: 10px !important;
 }
 
-/* ---- Dialogs, drawer, confirmation ---- */
+/* ---- Dialogs, drawer, confirmation ----
+   The scrim is the shared overlay token. Dark panels on a dark scrim need
+   an explicit edge, so every dialog gets a visible 1px border plus the
+   shared elevation shadow. */
 .rt-overlay {
   position: fixed;
   inset: 0;
   z-index: 200;
   display: flex;
-  background: rgba(8, 20, 44, 0.45);
+  background: var(--bm-color-overlay);
   animation: rt-fade 0.15s ease-out;
 }
 .rt-overlay-drawer {
@@ -677,14 +747,16 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  color: var(--rt-text);
+  color: var(--rt-text-2);
   background: var(--rt-surface);
+  border: 1px solid var(--rt-border-strong);
   outline: none;
 }
 .rt-dialog-drawer {
   width: min(520px, 100%);
   height: 100%;
-  box-shadow: -12px 0 32px -8px rgba(16, 24, 40, 0.2);
+  border-width: 0 0 0 1px;
+  box-shadow: var(--bm-elevation-3);
   animation: rt-slide 0.2s ease-out;
 }
 .rt-dialog-modal,
@@ -692,7 +764,7 @@
   width: min(520px, 100%);
   max-height: 100%;
   border-radius: 14px;
-  box-shadow: 0 24px 48px -12px rgba(16, 24, 40, 0.3);
+  box-shadow: var(--bm-elevation-3);
 }
 .rt-dialog-confirm {
   width: min(440px, 100%);
@@ -726,7 +798,7 @@
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: var(--rt-navy);
+  color: var(--rt-text);
   overflow-wrap: anywhere;
 }
 .rt-dialog-sub {
@@ -767,7 +839,10 @@
   margin-top: 8px;
 }
 
-/* ---- Toast ---- */
+/* ---- Toast ----
+   Raised dark surface with a strong border and elevation, so it stays
+   clearly separate from the near-black page (#1f2622 / #4a564f border on
+   #090b0a). Neon icon marks success. */
 .rt-toast-region {
   position: fixed;
   left: 50%;
@@ -785,15 +860,16 @@
   gap: 10px;
   padding: 10px 12px 10px 14px;
   font-size: 14px;
-  color: #fff;
-  background: var(--rt-navy);
+  color: var(--rt-text);
+  background: var(--rt-raised);
+  border: 1px solid var(--bm-color-border-hover);
   border-radius: 10px;
-  box-shadow: 0 12px 28px -8px rgba(8, 20, 44, 0.5);
+  box-shadow: var(--bm-elevation-2);
   pointer-events: auto;
   animation: rt-fade 0.15s ease-out;
 }
 .rt-toast svg {
-  color: var(--rt-gold);
+  color: var(--bm-color-primary);
 }
 .rt-toast-close {
   display: grid;
@@ -802,15 +878,15 @@
   height: 24px;
   margin-left: auto;
   padding: 0;
-  color: #c7d3ea;
+  color: var(--rt-text-3);
   background: transparent;
   border: 0;
   border-radius: 6px;
   cursor: pointer;
 }
 .rt-toast-close:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.12);
+  color: var(--rt-text);
+  background: var(--rt-hover);
 }
 
 /* ---- Responsive ---- */
@@ -878,6 +954,7 @@
   }
   .rt-dialog-drawer {
     width: 100%;
+    border-width: 0;
     box-shadow: none;
   }
   .rt-detail-head,
