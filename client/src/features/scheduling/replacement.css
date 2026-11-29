@@ -1,7 +1,12 @@
-/* Slice 8 · Replacement driver drawer. Only rp-* classes. Buttons, alerts, the drawer
-   shell (.sc-overlay / .sc-dialog-drawer) and the confirm dialog come from
-   scheduling.css and the global bm-* styles. The drawer renders inside .sc-page, so
-   the --sc-* tokens apply; fallbacks keep it correct if it is ever rendered elsewhere. */
+/* Slice 8 · Replacement driver drawer. Only rp-* classes.
+
+   Phase 5.3.4: dark theme. Buttons, alerts, the drawer shell
+   (.sc-overlay / .sc-dialog-drawer) and the confirm dialog come from
+   scheduling.css and the global bm-* styles. The drawer renders inside
+   .sc-page, so the --sc-* tokens from scheduling.css apply. The old light
+   hex fallbacks are replaced by the Phase 1 / 5.2 tokens in styles/tokens.css,
+   so the drawer stays dark if it is ever rendered elsewhere. Surfaces are
+   opaque; tone tints are layered over an opaque surface. */
 
 .rp-head-main {
   min-width: 0;
@@ -26,8 +31,8 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem 1rem;
   padding: 0.9rem 1rem;
-  background: var(--sc-surface-alt, #f6f8fb);
-  border: 1px solid var(--sc-border, #dde2ea);
+  background: var(--bm-color-bg-subtle);
+  border: 1px solid var(--bm-color-border);
   border-radius: 10px;
 }
 .rp-context-item {
@@ -40,17 +45,17 @@
   font-size: 0.72rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--sc-muted, #667085);
+  color: var(--bm-color-text-muted);
 }
 .rp-context-value {
   font-size: 0.93rem;
   font-weight: 600;
-  color: var(--sc-navy, #14284b);
+  color: var(--bm-color-text);
   overflow-wrap: anywhere;
 }
 .rp-context-sub {
   font-size: 0.8rem;
-  color: var(--sc-muted, #667085);
+  color: var(--bm-color-text-muted);
 }
 
 /* ---- List header and funnel ---- */
@@ -64,12 +69,12 @@
 .rp-list-title {
   margin: 0;
   font-size: 1rem;
-  color: var(--sc-navy, #14284b);
+  color: var(--bm-color-text);
 }
 .rp-hint {
   margin: 0;
   font-size: 0.82rem;
-  color: var(--sc-muted, #667085);
+  color: var(--bm-color-text-muted);
 }
 .rp-funnel {
   display: flex;
@@ -82,8 +87,9 @@
 .rp-funnel li {
   padding: 0.15rem 0.55rem;
   font-size: 0.76rem;
-  color: var(--sc-grey, #5f6b7a);
-  background: var(--sc-grey-soft, #eceff3);
+  color: var(--bm-tone-neutral-fg);
+  background: var(--bm-tone-neutral-bg);
+  border: 1px solid var(--bm-tone-neutral-bd);
   border-radius: 999px;
 }
 
@@ -101,10 +107,10 @@
   flex-direction: column;
   gap: 0.75rem;
   padding: 0.95rem 1rem;
-  background: var(--sc-surface, #fff);
-  border: 1px solid var(--sc-border, #dde2ea);
+  background: var(--bm-color-surface-raised);
+  border: 1px solid var(--bm-color-border-strong);
   border-radius: 12px;
-  box-shadow: var(--sc-shadow, 0 1px 2px rgba(20, 40, 75, 0.06));
+  box-shadow: var(--bm-shadow-sm);
   animation: rp-rise 200ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   animation-delay: calc(var(--rp-i, 0) * 30ms);
   transition:
@@ -112,7 +118,7 @@
     box-shadow 200ms ease;
 }
 .rp-card:hover {
-  border-color: var(--sc-gold, #c9a24a);
+  border-color: var(--bm-color-accent-border);
 }
 .rp-card-top {
   display: flex;
@@ -124,13 +130,13 @@
   margin: 0;
   font-size: 1rem;
   line-height: 1.3;
-  color: var(--sc-navy, #14284b);
+  color: var(--bm-color-text);
   overflow-wrap: anywhere;
 }
 .rp-card-id {
   margin: 0.1rem 0 0;
   font-size: 0.8rem;
-  color: var(--sc-muted, #667085);
+  color: var(--bm-color-text-muted);
 }
 .rp-eligible {
   display: inline-flex;
@@ -140,9 +146,11 @@
   padding: 0.18rem 0.6rem;
   font-size: 0.76rem;
   font-weight: 600;
-  color: #14543a;
-  background: var(--sc-green-soft, #e3f4ea);
-  border: 1px solid #b9e0c9;
+  color: var(--bm-tone-success-fg);
+  background:
+    linear-gradient(var(--bm-tone-success-bg), var(--bm-tone-success-bg)),
+    var(--bm-color-surface-raised);
+  border: 1px solid var(--bm-tone-success-bd);
   border-radius: 999px;
   white-space: nowrap;
 }
@@ -159,11 +167,11 @@
   align-items: flex-start;
   gap: 0.5rem;
   font-size: 0.87rem;
-  color: var(--sc-text, #1b2433);
+  color: var(--bm-color-text-secondary);
 }
 .rp-check-icon {
   margin-top: 0.15rem;
-  color: var(--sc-green, #1f7a4d);
+  color: var(--bm-tone-success-fg);
 }
 .rp-card-foot {
   display: flex;
@@ -186,24 +194,26 @@
   width: 3rem;
   height: 3rem;
   margin-bottom: 0.7rem;
-  color: var(--sc-navy, #14284b);
-  background: var(--sc-gold-soft, #f6edd6);
+  color: var(--bm-color-primary);
+  background: var(--bm-color-primary-soft);
+  border: 1px solid var(--bm-color-primary-border);
   border-radius: 50%;
 }
 .rp-state-icon-red {
-  color: var(--sc-red, #b3261e);
-  background: var(--sc-red-soft, #fdeceb);
+  color: var(--bm-tone-danger-fg);
+  background: var(--bm-tone-danger-bg);
+  border-color: var(--bm-tone-danger-bd);
 }
 .rp-state-title {
   margin: 0 0 0.3rem;
   font-size: 1.05rem;
-  color: var(--sc-navy, #14284b);
+  color: var(--bm-color-text);
 }
 .rp-state-text {
   max-width: 42ch;
   margin: 0 auto;
   font-size: 0.92rem;
-  color: var(--sc-muted, #667085);
+  color: var(--bm-color-text-muted);
 }
 .rp-state-actions {
   display: flex;
@@ -230,36 +240,38 @@
   flex: 1;
   min-width: 0;
   padding: 0.7rem 0.85rem;
-  background: var(--sc-surface-alt, #f6f8fb);
-  border: 1px solid var(--sc-border, #dde2ea);
+  background: var(--bm-color-bg-subtle);
+  border: 1px solid var(--bm-color-border-strong);
   border-radius: 10px;
 }
 .rp-swap-side.is-new {
-  background: var(--sc-gold-soft, #f6edd6);
-  border-color: var(--sc-gold, #c9a24a);
+  background:
+    linear-gradient(var(--bm-color-accent-soft), var(--bm-color-accent-soft)),
+    var(--bm-color-surface);
+  border-color: var(--bm-color-accent);
 }
 .rp-swap-label {
   display: block;
   font-size: 0.72rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--sc-muted, #667085);
+  color: var(--bm-color-text-muted);
 }
 .rp-swap-name {
   display: block;
   font-weight: 600;
-  color: var(--sc-navy, #14284b);
+  color: var(--bm-color-text);
   overflow-wrap: anywhere;
 }
 .rp-swap-arrow {
   align-self: center;
   flex: none;
-  color: var(--sc-gold, #c9a24a);
+  color: var(--bm-color-accent);
 }
 .rp-confirm-trip {
   margin: 0 0 0.4rem;
   font-size: 0.87rem;
-  color: var(--sc-muted, #667085);
+  color: var(--bm-color-text-muted);
 }
 .rp-confirm-actions {
   display: flex;

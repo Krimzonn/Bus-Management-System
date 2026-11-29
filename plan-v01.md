@@ -1,63 +1,51 @@
-# Implementation Plan — Bus Management System
+# Bus Management System — Implementation Plan v01
 
-**Version:** 01  
-**Date:** 24 November 2026
+**Snapshot date:** 24 November 2026  
+**Implementation slice:** Slice 1 — Project Foundation  
+**Status:** Complete and merged
 
-## 1. Project Status
+## 1. Objective
 
-**Objective:** Build a web-based Bus Management System that centralizes fleet and transportation operations, replaces manual record-keeping, and supports secure role-based access.
+Establish the initial repository structure and the technical foundation required to build the Bus Management System.
 
-**Status at this version:** Foundation work was underway; the foundation is now completed and verified as part of the subsequent project progress.
+## 2. Scope
 
-## 2. Completed Work
+- Establish the client, server, database, and documentation structure.
+- Set up the Node.js and Express backend.
+- Configure PostgreSQL connectivity.
+- Establish the database migration and seeding workflow.
+- Implement the initial health-check endpoint.
+- Configure the React and Vite client.
+- Configure client-to-server API proxying for local development.
 
-- [x] Initialize backend
-- [x] Configure environment variables
-- [x] Set up Express server
-- [x] Connect PostgreSQL
-- [x] Create health endpoint
-- [x] Implement migration runner
-- [x] Implement database seeding
-- [x] Create backend tests
-- [x] Configure frontend API boundary
-- [x] Complete foundation documentation
-- [x] Complete integration testing
-- [x] Confirm reproducible startup and verification instructions
+## 3. Implementation Record
 
-## 3. Current Work
+The initial application foundation was established.
 
-**Phase 1 — Foundation: Completed**
+The backend uses Node.js and Express, with PostgreSQL as the database. The server includes a health endpoint that checks application and database availability.
 
-All foundation tasks listed in this version are complete.
+The client uses React and Vite. The repository also includes the initial project documentation and implementation-slice planning structure.
 
-## 4. Remaining Roadmap
+## 4. Verification and Evidence
 
-| Phase | Scope | Status |
-|---|---|---|
-| 2 | Authentication and authorization | Completed |
-| 3 | Audit logging | Completed |
-| 4 | Fleet management | In Progress / Next Slice |
-| 5 | Route management | Not Started |
-| 6 | Driver management | Not Started |
-| 7 | Scheduling and assignments | Not Started |
-| 8 | Replacement management | Not Started |
-| 9 | Recruitment | Not Started |
-| 10 | Maintenance | Not Started |
-| 11 | Fuel management | Not Started |
-| 12 | Notifications | Not Started |
-| 13 | Reporting | Not Started |
-| 14 | Responsive design and localization | Not Started |
-| 15 | End-to-end verification and release readiness | Not Started |
+- The server starts successfully.
+- The health endpoint responds successfully.
+- PostgreSQL connectivity was verified.
+- The initial automated tests passed.
+- The foundation was integrated into the main development branch.
 
-## 5. Next Steps
+## 5. Completion Criteria
 
-1. Foundation completed and integrated.
-2. Authentication and authorization completed and integrated.
-3. Audit logging completed and integrated.
-4. Proceed with fleet management (Slice 4).
+- [x] Repository structure established.
+- [x] Backend application initialized.
+- [x] PostgreSQL connection configured.
+- [x] Migration and seeding workflow established.
+- [x] Health endpoint implemented.
+- [x] Client initialized.
+- [x] Initial tests executed successfully.
 
-## 6. Version History
+## 6. Next Step
 
-| Version | Date | Summary |
-|---|---|---|
-| v01 | 24 November 2026 | Initial implementation plan; foundation tasks subsequently completed. |
+Proceed to **Slice 2 — Identity, Authentication, and Access Control**.
+
+The authentication and authorization foundation must be established before protected management modules are implemented.

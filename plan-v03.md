@@ -1,43 +1,54 @@
-# Implementation Plan — Bus Management System
+# Bus Management System — Implementation Plan v03
 
-**Version:** 03
-**Date:** December 2026
-**Previous version:** `plan-v02.md`
+**Snapshot date:** 24 November 2026  
+**Implementation slice:** Slice 3 — Audit Logging  
+**Status:** Implementation integrated; final verification and sign-off not fully recorded
 
-## Current slice
+## 1. Objective
 
-**Slice 12 — In-app notifications (backend)**
+Introduce a centralized audit system that records important application activities and allows authorized administrators to review historical events.
 
-**Status:** Awaiting Human Review. Backend code and tests are written and not yet run by the team.
-Do not mark Accepted or Integrated until the checks below pass.
+## 2. Scope
 
-Scope delivered:
+- Establish persistent audit-log storage.
+- Record important authentication and account-related events.
+- Resolve the authenticated actor on the server.
+- Associate audit events with the relevant user and operation.
+- Preserve audit history rather than treating it as ordinary editable application data.
+- Provide protected audit-query endpoints.
+- Support filtering and pagination.
+- Implement the audit page in the client.
+- Apply capability-based access control to audit functionality.
 
-- Migration `016_notifications.sql`, Notifications module, endpoints (`GET /notifications`,
-  `GET /notifications/unread-count`, `POST /notifications/:id/read`)
-- Events: schedule assigned/changed/cancelled, replacement assigned, license expiring/expired,
-  maintenance upcoming/overdue, applicant status change
-- Best-effort post-commit delivery, dedupe index, hourly repeat-safe alert job
-- Documentation: `docs/API-notifications.md`, `docs/ADR/ADR-009-notification-integration.md` (Proposed)
+## 3. Implementation Record
 
-Not in scope: frontend notification panel (still to do), external channels.
+The audit implementation was integrated into the backend and frontend.
 
-## Checks required before acceptance
+Audit persistence and API functionality were established, together with the relevant access-control checks. The client includes an audit interface for viewing recorded events.
 
-- [ ] `npm run migrate` applies 016
-- [ ] `npm run lint` and `npm test` in `server/`
-- [ ] Integration tests with `TEST_AUTH_EMAIL` / `TEST_AUTH_PASSWORD`
-- [ ] Team sign-off on ADR-009; update ARCHITECTURE.md and AGENTS.md dependency lists if accepted
-- [ ] Update `client/src/utils/permissions.js` with the two new capabilities when the UI is built
+The implementation also established the audit architecture needed by later management modules, which can record significant changes without each module creating its own unrelated audit system.
 
-## Remaining roadmap
+## 4. Verification and Evidence
 
-Slice 13 (reports) and later slices follow `IMPLEMENTATION_SLICES.md`. Statuses of Slices 4–11 are
-tracked by the team's Workflow Evidence Log, not restated here.
+- Audit-related backend and frontend changes were committed.
+- Audit API and navigation integration were added.
+- The audit architecture was documented.
+- Migration behavior, automated tests, linting, and database-role considerations were identified as verification items.
 
-## Version history
+Final acceptance evidence for every audit scenario was not fully recorded in this historical plan.
 
-| Version | Date          | Summary                                              |
-| ------- | ------------- | ---------------------------------------------------- |
-| v02     | November 2026 | Slices 1–3 integrated; Slice 4 next.                 |
-| v03     | December 2026 | Slice 12 backend implemented, awaiting human review. |
+## 5. Completion Criteria
+
+- [x] Audit persistence implemented.
+- [x] Authenticated actor resolution integrated.
+- [x] Audit API integrated.
+- [x] Protected access to audit functionality established.
+- [x] Audit interface integrated.
+- [ ] Complete audit test and migration verification recorded.
+- [ ] Final team acceptance recorded.
+
+## 6. Next Step
+
+Proceed to **Slice 4 — Bus Management**.
+
+The first major operational module will allow authorized users to manage the organization's bus records.
