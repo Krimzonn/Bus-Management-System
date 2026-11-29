@@ -4,6 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // A shared stack means that when dialogs are nested only the top one reacts to
 // Escape and Tab. children may be a function receiving close(), which plays a
 // short exit animation before calling onClose.
+//
+// The setup effect runs once, when the dialog mounts. onClose, dismissible and
+// the closing flag are read through refs, so a parent re-render (a new inline
+// onClose, for example) never re-runs it and never moves focus away from the
+// field the user is typing in.
 
 const stack = [];
 let savedOverflow = "";
@@ -21,16 +26,27 @@ export default function ScheduleDialog({
   children,
 }) {
   const panelRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  const dismissibleRef = useRef(dismissible);
+  const closingRef = useRef(false);
   const [closing, setClosing] = useState(false);
 
-  const requestClose = useCallback(() => {
-    if (closing) return;
+  // Keep the refs current after every render (declared before the setup effect).
+  useEffect(() => {
+    onCloseRef.current = onClose;
+    dismissibleRef.current = dismissible;
+  });
 
+  // Stable: it only reads refs and calls a state setter.
+  const requestClose = useCallback(() => {
+    if (closingRef.current) return;
+
+    closingRef.current = true;
     setClosing(true);
     setTimeout(() => {
-      onClose();
+      onCloseRef.current();
     }, EXIT_MS);
-  }, [closing, onClose]);
+  }, []);
 
   useEffect(() => {
     const token = {};
@@ -52,7 +68,7 @@ export default function ScheduleDialog({
 
       if (event.key === "Escape") {
         event.preventDefault();
-        if (dismissible) requestClose();
+        if (dismissibleRef.current) requestClose();
         return;
       }
 
@@ -95,7 +111,7 @@ export default function ScheduleDialog({
         previouslyFocused.focus();
       }
     };
-  }, [requestClose, dismissible]);
+  }, [requestClose]);
 
   return (
     <div

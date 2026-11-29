@@ -1,5 +1,5 @@
 /* =====================================================================
-   Driver management (pages/DriversPage.jsx and features/drivers/*)
+   Driver management (pages/DriverPage.jsx and features/drivers/*)
    Everything is prefixed dr- and scoped under .dr-page (dialogs render
    outside it, so their classes are prefixed and scoped on their own).
    Palette matches routes.css: deep navy, restrained gold, neutral surfaces.
@@ -19,7 +19,8 @@
   --dr-text-3: #667085;
   --dr-selected: #f1f4fb;
   --dr-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --dr-glow: 0 0 0 3px rgba(17, 41, 90, 0.14), 0 0 14px rgba(201, 162, 77, 0.22);
+  --dr-glow:
+    0 0 0 3px rgba(17, 41, 90, 0.14), 0 0 14px rgba(201, 162, 77, 0.22);
   color-scheme: light;
 }
 
@@ -1307,6 +1308,9 @@
   }
 }
 
+/* Reduced motion: stop animations and transitions only. Layout transforms
+   (the centred search icon and toast region) must stay, so transform is NOT
+   blanket-disabled. The decorative hover lifts are cancelled individually. */
 @media (prefers-reduced-motion: reduce) {
   .dr-page *,
   .dr-page *::before,
@@ -1316,6 +1320,10 @@
   .dr-overlay *::before {
     animation: none !important;
     transition: none !important;
+  }
+  .dr-page .bm-btn:hover:not(:disabled),
+  .dr-overlay .bm-btn:hover:not(:disabled),
+  .dr-page .dr-sum:hover {
     transform: none !important;
   }
 }
