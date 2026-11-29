@@ -1,7 +1,11 @@
 import { useId, useState } from "react";
+import DriverAccountLink from "./DriverAccountLink.jsx";
 import DriverDialog from "./DriverDialog.jsx";
 import DriverIcon from "./DriverIcon.jsx";
-import DriverStatusBadge, { ArchivedBadge, LicenseBadge } from "./DriverStatusBadge.jsx";
+import DriverStatusBadge, {
+  ArchivedBadge,
+  LicenseBadge,
+} from "./DriverStatusBadge.jsx";
 import {
   DRIVER_STATUSES,
   LICENSE_BY_VALUE,
@@ -24,18 +28,23 @@ function Row({ label, children }) {
 // Shown only when the driver's current profile already rules out new trips.
 // Never a general Eligible / Ineligible label: eligibility is trip-specific.
 function standingNote(driver) {
-  if (driver.isArchived) return "This driver is archived and cannot be assigned to new trips.";
-  if (driver.status === "on_leave") return "This driver is On leave and cannot be assigned to new trips.";
-  if (driver.status === "absent") return "This driver is Absent and cannot be assigned to new trips.";
+  if (driver.isArchived)
+    return "This driver is archived and cannot be assigned to new trips.";
+  if (driver.status === "on_leave")
+    return "This driver is On leave and cannot be assigned to new trips.";
+  if (driver.status === "absent")
+    return "This driver is Absent and cannot be assigned to new trips.";
   return "";
 }
 
 // Presentational. onChangeStatus(driver, status) and onArchive(driver) are supplied
 // by the workspace, perform the API call, and throw on failure.
+// canLinkAccounts is a UI hint (Admin only); the backend enforces it.
 export default function DriverProfile({
   driver,
   asOf,
   canManage,
+  canLinkAccounts = false,
   asDrawer,
   onClose,
   onEdit,
@@ -104,8 +113,8 @@ export default function DriverProfile({
         )}
         {driver.isArchived && (
           <p className="bm-alert bm-alert-info" role="status">
-            This driver is archived. The record is kept for history but can no longer be
-            edited or have its status changed.
+            This driver is archived. The record is kept for history but can no
+            longer be edited or have its status changed.
           </p>
         )}
         {!canManage && !driver.isArchived && (
@@ -124,10 +133,14 @@ export default function DriverProfile({
             <Row label="Status">
               <DriverStatusBadge status={driver.status} />
             </Row>
-            <Row label="Record">{driver.isArchived ? "Archived" : "Current"}</Row>
+            <Row label="Record">
+              {driver.isArchived ? "Archived" : "Current"}
+            </Row>
             <Row label="Created">{formatDateTime(driver.createdAt)}</Row>
             <Row label="Last updated">{formatDateTime(driver.updatedAt)}</Row>
-            {driver.isArchived && <Row label="Archived">{formatDateTime(driver.archivedAt)}</Row>}
+            {driver.isArchived && (
+              <Row label="Archived">{formatDateTime(driver.archivedAt)}</Row>
+            )}
           </dl>
         </section>
 
@@ -148,7 +161,9 @@ export default function DriverProfile({
               </div>
               <div>
                 <span className="dr-license-label">Expiry date</span>
-                <p className="dr-license-value">{formatDate(driver.licenseExpiryDate)}</p>
+                <p className="dr-license-value">
+                  {formatDate(driver.licenseExpiryDate)}
+                </p>
               </div>
             </div>
             <p className="dr-license-message" role="status">
@@ -163,12 +178,16 @@ export default function DriverProfile({
           </h3>
           <div className="dr-qual">
             <p>
-              Driver eligibility is evaluated against the scheduled trip date and required
-              license category.
+              Driver eligibility is evaluated against the scheduled trip date
+              and required license category.
             </p>
             {note && <p className="dr-qual-note">{note}</p>}
           </div>
         </section>
+
+        {canLinkAccounts && (
+          <DriverAccountLink key={driver.id} driver={driver} />
+        )}
 
         {editable && (
           <section aria-labelledby={`${uid}-actions`}>
@@ -205,7 +224,8 @@ export default function DriverProfile({
               </button>
             </div>
             <p className="dr-field-hint dr-actions-hint">
-              Archiving removes the driver from the active list. It is not deletion.
+              Archiving removes the driver from the active list. It is not
+              deletion.
             </p>
           </section>
         )}
@@ -220,7 +240,10 @@ export default function DriverProfile({
           {content}
         </DriverDialog>
       ) : (
-        <section className="dr-panel dr-detail dr-fade-in" aria-labelledby={titleId}>
+        <section
+          className="dr-panel dr-detail dr-fade-in"
+          aria-labelledby={titleId}
+        >
           {content(onClose)}
         </section>
       )}
@@ -241,11 +264,12 @@ export default function DriverProfile({
                     Archive {driver.fullName}?
                   </h2>
                   <p className="dr-confirm-text" id={confirmTextId}>
-                    The driver will leave the active list and will be ineligible for all
-                    future assignments. They can no longer be edited or have their status
-                    changed. Archiving is not deletion: the record and its history are
-                    kept, and the license number can never be reused. There is no way to
-                    restore an archived driver from this screen.
+                    The driver will leave the active list and will be ineligible
+                    for all future assignments. They can no longer be edited or
+                    have their status changed. Archiving is not deletion: the
+                    record and its history are kept, and the license number can
+                    never be reused. There is no way to restore an archived
+                    driver from this screen.
                   </p>
                 </>
               ) : (
@@ -272,7 +296,8 @@ export default function DriverProfile({
                       </div>
                     </fieldset>
                     <p className="dr-field-hint">
-                      Drivers who are On leave or Absent cannot be assigned to new trips.
+                      Drivers who are On leave or Absent cannot be assigned to
+                      new trips.
                     </p>
                   </div>
                 </>

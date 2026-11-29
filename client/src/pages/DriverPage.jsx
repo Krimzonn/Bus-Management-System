@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { createDriver, listDrivers, listLicenseExpiry } from "../services/api.js";
+import {
+  createDriver,
+  listDrivers,
+  listLicenseExpiry,
+} from "../services/api.js";
 import { CAPABILITIES, can } from "../utils/permissions.js";
 
 import DriverFormDialog from "../features/drivers/DriverFormDialog.jsx";
@@ -19,17 +23,19 @@ const TABS = [
 // Exact totals: each call asks for one row and reads `total`, so pagination can
 // never make a figure partial. Alerts = expired + expiring soon (backend classes).
 async function loadStats() {
-  const active = (status) => listDrivers({ archived: "false", status, page: "1", limit: "1" });
+  const active = (status) =>
+    listDrivers({ archived: "false", status, page: "1", limit: "1" });
   const expiry = (state) => listLicenseExpiry({ state, page: "1", limit: "1" });
-  const [all, available, onLeave, absent, expired, soon, valid] = await Promise.all([
-    active(""),
-    active("available"),
-    active("on_leave"),
-    active("absent"),
-    expiry("expired"),
-    expiry("expiring_soon"),
-    expiry("valid"),
-  ]);
+  const [all, available, onLeave, absent, expired, soon, valid] =
+    await Promise.all([
+      active(""),
+      active("available"),
+      active("on_leave"),
+      active("absent"),
+      expiry("expired"),
+      expiry("expiring_soon"),
+      expiry("valid"),
+    ]);
   return {
     total: all.total,
     available: available.total,
@@ -53,8 +59,8 @@ function NoAccess() {
           </span>
           <h2 className="dr-state-title">Driver management is not available</h2>
           <p className="dr-state-text">
-            Your role does not include access to drivers. Ask an Admin if you think this is a
-            mistake.
+            Your role does not include access to drivers. Ask an Admin if you
+            think this is a mistake.
           </p>
         </div>
       </section>
@@ -67,20 +73,32 @@ function StatCard({ tone, label, status, value, note }) {
     <li className={`dr-stat dr-tone-${tone}`}>
       <span className="dr-stat-label">{label}</span>
       <span className="dr-stat-value">
-        {status === "loading" ? <span className="dr-skel dr-skel-value" /> : status === "ready" ? value : "—"}
+        {status === "loading" ? (
+          <span className="dr-skel dr-skel-value" />
+        ) : status === "ready" ? (
+          value
+        ) : (
+          "—"
+        )}
       </span>
-      <span className="dr-stat-note">{status === "error" ? "Unavailable" : note}</span>
+      <span className="dr-stat-note">
+        {status === "error" ? "Unavailable" : note}
+      </span>
     </li>
   );
 }
 
-function DriversShell({ canManage }) {
+function DriversShell({ canManage, canLinkAccounts }) {
   const [tab, setTab] = useState("directory");
   const [focus, setFocus] = useState({ id: null, n: 0 }); // driver to open in Directory
   const [reloadKey, setReloadKey] = useState(0);
   const [creating, setCreating] = useState(false);
   const [toast, setToast] = useState(null);
-  const [statsState, setStatsState] = useState({ key: -1, data: null, error: "" });
+  const [statsState, setStatsState] = useState({
+    key: -1,
+    data: null,
+    error: "",
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -90,7 +108,11 @@ function DriversShell({ canManage }) {
       })
       .catch((err) => {
         if (!cancelled) {
-          setStatsState({ key: reloadKey, data: null, error: driverErrorMessage(err) });
+          setStatsState({
+            key: reloadKey,
+            data: null,
+            error: driverErrorMessage(err),
+          });
         }
       });
     return () => {
@@ -144,12 +166,24 @@ function DriversShell({ canManage }) {
           </p>
         </div>
         <div className="dr-header-actions">
-          <button type="button" className="bm-btn" onClick={refresh} disabled={statsLoading}>
-            <DriverIcon name="refresh" className={statsLoading ? "dr-spin" : ""} />
+          <button
+            type="button"
+            className="bm-btn"
+            onClick={refresh}
+            disabled={statsLoading}
+          >
+            <DriverIcon
+              name="refresh"
+              className={statsLoading ? "dr-spin" : ""}
+            />
             {statsLoading ? "Refreshing…" : "Refresh"}
           </button>
           {canManage && (
-            <button type="button" className="bm-btn bm-btn-primary" onClick={() => setCreating(true)}>
+            <button
+              type="button"
+              className="bm-btn bm-btn-primary"
+              onClick={() => setCreating(true)}
+            >
               <DriverIcon name="plus" /> Add Driver
             </button>
           )}
@@ -180,14 +214,20 @@ function DriversShell({ canManage }) {
           label="On leave / Absent"
           status={status}
           value={stats ? stats.onLeave + stats.absent : undefined}
-          note={stats ? `${stats.onLeave} on leave · ${stats.absent} absent` : ""}
+          note={
+            stats ? `${stats.onLeave} on leave · ${stats.absent} absent` : ""
+          }
         />
         <StatCard
           tone="red"
           label="License alerts"
           status={status}
           value={stats?.alerts}
-          note={stats ? `${stats.expired} expired · ${stats.expiring_soon} expiring soon` : ""}
+          note={
+            stats
+              ? `${stats.expired} expired · ${stats.expiring_soon} expiring soon`
+              : ""
+          }
         />
       </ul>
 
@@ -208,14 +248,24 @@ function DriversShell({ canManage }) {
         ))}
       </div>
 
-      <div id="dr-tabpanel" role="tabpanel" aria-labelledby={`dr-tab-${tab}`} className="dr-tabpanel">
+      <div
+        id="dr-tabpanel"
+        role="tabpanel"
+        aria-labelledby={`dr-tab-${tab}`}
+        className="dr-tabpanel"
+      >
         {tab === "licenses" ? (
-          <LicenseMonitoring summary={summary} reloadKey={reloadKey} onOpenDriver={openDriver} />
+          <LicenseMonitoring
+            summary={summary}
+            reloadKey={reloadKey}
+            onOpenDriver={openDriver}
+          />
         ) : (
           <DriverWorkspace
             key={tab === "directory" ? `directory-${focus.n}` : "archived"}
             scope={tab}
             canManage={canManage}
+            canLinkAccounts={canLinkAccounts}
             asOf={asOf}
             initialId={tab === "directory" ? focus.id : null}
             reloadKey={reloadKey}
@@ -227,7 +277,11 @@ function DriversShell({ canManage }) {
       </div>
 
       {creating && (
-        <DriverFormDialog mode="create" onClose={() => setCreating(false)} onSubmit={handleCreate} />
+        <DriverFormDialog
+          mode="create"
+          onClose={() => setCreating(false)}
+          onSubmit={handleCreate}
+        />
       )}
 
       <div className="dr-toast-region" role="status" aria-live="polite">
@@ -252,5 +306,12 @@ function DriversShell({ canManage }) {
 
 export default function DriversPage({ user }) {
   if (!can(user, CAPABILITIES.VIEW_DRIVERS)) return <NoAccess />;
-  return <DriversShell canManage={can(user, CAPABILITIES.MANAGE_DRIVERS)} />;
+  return (
+    <DriversShell
+      canManage={can(user, CAPABILITIES.MANAGE_DRIVERS)}
+      // UI hint only: the driver-account routes require manage-internal-accounts,
+      // which only Admin holds (migration 005). The backend enforces it.
+      canLinkAccounts={user?.role === "admin"}
+    />
+  );
 }
