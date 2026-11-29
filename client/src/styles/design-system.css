@@ -139,10 +139,12 @@
   border-top-color: var(--bm-color-text-on-primary);
 }
 
-/* Focus (buttons and the password toggle on dark surfaces) */
+/* Focus (buttons and the password toggle). The ring colour is surface-aware
+   (Phase 5.2): neon on dark surfaces, dark green inside the legacy light
+   .bm-main canvas. See index.css for the scoping. */
 .bm-btn:focus-visible,
 .bm-password-toggle:focus-visible {
-  outline: var(--bm-focus-ring-width) solid var(--bm-color-focus);
+  outline: var(--bm-focus-ring-width) solid var(--bm-focus-ring-color);
   outline-offset: var(--bm-focus-ring-offset);
 }
 
@@ -692,4 +694,69 @@
   .bm-btn:active:not(:disabled) {
     transform: none;
   }
+}
+
+/* =====================================================================
+   PHASE 5.2 — Glass surfaces, ambient canvas and light-surface field focus
+   (additive, all opt-in).
+   Nothing in the application uses these classes yet. All values come from
+   the tokens in styles/tokens.css, including the solid, reduced-transparency
+   and forced-colours fallbacks. Do not add transitions on backdrop-filter.
+   ===================================================================== */
+
+/* Glass Panel: ordinary cards and panels */
+.bm-glass {
+  color: var(--bm-color-text);
+  background-color: var(--bm-glass-panel-bg);
+  border: var(--bm-glass-border-width) solid var(--bm-glass-panel-border);
+  border-radius: var(--bm-radius-lg);
+  box-shadow: var(--bm-glass-panel-shadow);
+  -webkit-backdrop-filter: var(--bm-glass-panel-filter);
+  backdrop-filter: var(--bm-glass-panel-filter);
+}
+
+/* Glass Raised: elevated cards, floating panels, detail surfaces */
+.bm-glass-raised {
+  color: var(--bm-color-text);
+  background-color: var(--bm-glass-raised-bg);
+  border: var(--bm-glass-border-width) solid var(--bm-glass-raised-border);
+  border-radius: var(--bm-radius-lg);
+  box-shadow: var(--bm-glass-raised-shadow);
+  -webkit-backdrop-filter: var(--bm-glass-raised-filter);
+  backdrop-filter: var(--bm-glass-raised-filter);
+}
+
+/* Glass Overlay: dialogs, drawers, notification overlays */
+.bm-glass-overlay {
+  color: var(--bm-color-text);
+  background-color: var(--bm-glass-overlay-bg);
+  border: var(--bm-glass-border-width) solid var(--bm-glass-overlay-border);
+  border-radius: var(--bm-radius-xl);
+  box-shadow: var(--bm-glass-overlay-shadow);
+  -webkit-backdrop-filter: var(--bm-glass-overlay-filter);
+  backdrop-filter: var(--bm-glass-overlay-filter);
+}
+
+/* No nested blur: a glass surface inside another glass surface drops its own
+   backdrop filter (blurring an already-blurred backdrop is wasted work). */
+:is(.bm-glass, .bm-glass-raised, .bm-glass-overlay)
+  :is(.bm-glass, .bm-glass-raised, .bm-glass-overlay) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Ambient canvas: faint green and gold glows for glass to sit on */
+.bm-ambient {
+  background: var(--bm-ambient-canvas);
+}
+
+/* Light-surface field focus. On the legacy light canvas, an input's neon
+   border and glow alone are too weak against white, so index.css sets
+   --bm-focus-field-ring-width to 2px there. It is 0px everywhere else, so
+   dark surfaces are unchanged. */
+.bm-input:focus-visible,
+.bm-select:focus-visible,
+.bm-textarea:focus-visible {
+  outline: var(--bm-focus-field-ring-width) solid var(--bm-focus-ring-color);
+  outline-offset: 2px;
 }

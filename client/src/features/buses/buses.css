@@ -1,21 +1,8 @@
 /* =====================================================================
    Bus management (pages/BusesPage.jsx and features/buses/*)
-   Scoped under .bus-page, except .sr-only (see note below).
+   Scoped under .bus-page.
+   The shared .sr-only utility now lives in client/src/index.css (Phase 5.2).
    ===================================================================== */
-
-/* The existing Accounts and Audit pages already use .sr-only, but no stylesheet
-   defined it, so their "screen reader only" text was visible. Defined here once. */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
 
 .bus-page {
   --bp-surface: #ffffff;

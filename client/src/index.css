@@ -127,10 +127,72 @@ code {
   color: #fff;
 }
 
-/* ---- Default keyboard focus (zero specificity: components can override) ---- */
+/* ---- Default keyboard focus (zero specificity: components can override) ----
+   Phase 5.2: the ring colour is the surface-aware --bm-focus-ring-color
+   (neon green by default, dark green on the legacy light canvas; see the
+   scoping block below). */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: var(--bm-focus-ring-width) solid var(--bm-color-focus);
+  outline: var(--bm-focus-ring-width) solid var(--bm-focus-ring-color);
   outline-offset: var(--bm-focus-ring-offset);
+}
+
+/* ---- Surface-aware focus (Phase 5.2) ----
+   .bm-main is the legacy light canvas, so focus rings inside it use the
+   dark-green on-light colour, and fields get an extra outline (see
+   design-system.css). The dark islands inside it, and the top bar, switch
+   back to neon. .bm-surface-light / .bm-surface-dark are explicit opt-ins
+   for future use. Kept as separate rules: :has() inside a selector list
+   would invalidate the whole list in browsers that lack :has(). */
+.bm-main,
+.bm-surface-light {
+  --bm-focus-ring-color: var(--bm-focus-ring-color-on-light);
+  --bm-focus-field-ring-width: 2px;
+}
+
+.bm-main .bm-home,
+.bm-main .accounts,
+.bm-main .bm-topbar,
+.bm-surface-dark {
+  --bm-focus-ring-color: var(--bm-focus-ring-color-on-dark);
+  --bm-focus-field-ring-width: 0px;
+}
+
+.bm-main:has(.bm-home) {
+  --bm-focus-ring-color: var(--bm-focus-ring-color-on-dark);
+  --bm-focus-field-ring-width: 0px;
+}
+
+/* Forced colours: make the focus outline use the system highlight colour. */
+@media (forced-colors: active) {
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]
+  ):focus-visible {
+    outline: var(--bm-focus-ring-width) solid Highlight;
+    outline-offset: var(--bm-focus-ring-offset);
+  }
+}
+
+/* ---- Accessibility utilities (Phase 5.2) ----
+   Shared screen-reader-only text. Previously defined in
+   features/buses/buses.css and relied on by the Accounts, Audit, Drivers
+   and Buses pages. Module-specific variants (.rpt-sr-only, .mt-sr-only,
+   .fu-sr-only, .sc-sr-only, .ntf-sr) are intentionally left in place. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ---- Scrollbars (WebKit fallback; Firefox/Chromium use scrollbar-color) ---- */

@@ -1,7 +1,7 @@
 /* =====================================================================
    Design tokens — single source of truth for the Bus Management System.
    Loaded first (via @import at the top of index.css). Nothing in this
-   file selects elements; it only defines custom properties.
+   file styles elements; it only defines custom properties.
    Brand: Obsidian Black, Neon Green, Muted Gold, Elevated Dark.
    ===================================================================== */
 
@@ -176,5 +176,286 @@
     --bm-duration-fast: 0.01ms;
     --bm-duration-base: 0.01ms;
     --bm-duration-slow: 0.01ms;
+  }
+}
+
+/* =====================================================================
+   PHASE 5.2 — DESIGN FOUNDATIONS (additive)
+   Glass, elevation, ambient, motion, layers and focus tokens. Nothing
+   above this banner was changed. Nothing in the application consumes
+   these tokens yet; later subphases migrate modules onto them.
+
+   Note: theme.css already defines --bm-glass-bg / -bg-strong / -bg-quiet /
+   -border / -highlight / -shadow / -blur, scoped to the Home canvas. The
+   names below are level-specific (--bm-glass-panel-*, -raised-*, -overlay-*)
+   so there is no collision.
+
+   Blur, filters and fallbacks are all derived on :root. To change a value
+   for a subtree, override the composed token (for example
+   --bm-glass-panel-bg or --bm-glass-panel-filter), or use
+   data-glass="solid" (see the fallback section).
+   ===================================================================== */
+
+:root {
+  /* ---- Colour channels (r, g, b) for composing alpha ---- */
+  --bm-rgb-obsidian: 9, 11, 10; /* #090b0a */
+  --bm-rgb-elevated: 23, 28, 25; /* #171c19 */
+  --bm-rgb-raised: 31, 38, 34; /* #1f2622 */
+  --bm-rgb-green: 69, 227, 125; /* #45e37d */
+  --bm-rgb-gold: 200, 150, 32; /* #c89620 */
+  --bm-rgb-white: 255, 255, 255;
+  --bm-rgb-black: 0, 0, 0;
+
+  /* ---- Elevation ramp (shadow only; no colour) ---- */
+  --bm-elevation-0: none;
+  --bm-elevation-1: 0 10px 28px -14px rgba(var(--bm-rgb-black), 0.7);
+  --bm-elevation-2: 0 16px 36px -14px rgba(var(--bm-rgb-black), 0.75);
+  --bm-elevation-3: 0 28px 64px -16px rgba(var(--bm-rgb-black), 0.85);
+
+  /* ---- Glass: opacity levels ---- */
+  --bm-glass-panel-alpha: 0.62;
+  --bm-glass-raised-alpha: 0.74;
+  --bm-glass-overlay-alpha: 0.9;
+  /* Near-opaque values used by the "solid" fallback tier */
+  --bm-glass-panel-alpha-solid: 0.94;
+  --bm-glass-raised-alpha-solid: 0.96;
+  --bm-glass-overlay-alpha-solid: 0.98;
+
+  /* ---- Glass: backgrounds ---- */
+  --bm-glass-panel-bg: rgba(
+    var(--bm-rgb-elevated),
+    var(--bm-glass-panel-alpha)
+  );
+  --bm-glass-raised-bg: rgba(
+    var(--bm-rgb-raised),
+    var(--bm-glass-raised-alpha)
+  );
+  --bm-glass-overlay-bg: rgba(
+    var(--bm-rgb-elevated),
+    var(--bm-glass-overlay-alpha)
+  );
+
+  /* ---- Glass: backdrop blur ----
+     Base radii per level, multiplied by one shared scale. Lower the scale
+     (or set a filter token to "none") to reduce or disable blur without
+     touching component structure. Never transition these values. */
+  --bm-glass-blur-panel: 12px;
+  --bm-glass-blur-raised: 16px;
+  --bm-glass-blur-overlay: 20px;
+  --bm-glass-saturate: 120%;
+  --bm-glass-blur-scale: 1;
+  --bm-glass-panel-filter: blur(
+      calc(var(--bm-glass-blur-panel) * var(--bm-glass-blur-scale))
+    )
+    saturate(var(--bm-glass-saturate));
+  --bm-glass-raised-filter: blur(
+      calc(var(--bm-glass-blur-raised) * var(--bm-glass-blur-scale))
+    )
+    saturate(var(--bm-glass-saturate));
+  --bm-glass-overlay-filter: blur(
+      calc(var(--bm-glass-blur-overlay) * var(--bm-glass-blur-scale))
+    )
+    saturate(var(--bm-glass-saturate));
+
+  /* ---- Glass: borders and highlights ---- */
+  --bm-glass-border-width: 1px;
+  --bm-glass-panel-border: rgba(var(--bm-rgb-white), 0.08);
+  --bm-glass-raised-border: rgba(var(--bm-rgb-white), 0.12);
+  --bm-glass-overlay-border: rgba(var(--bm-rgb-white), 0.16);
+  --bm-glass-panel-highlight: inset 0 1px 0 rgba(var(--bm-rgb-white), 0.05);
+  --bm-glass-raised-highlight: inset 0 1px 0 rgba(var(--bm-rgb-white), 0.07);
+  --bm-glass-overlay-highlight: inset 0 1px 0 rgba(var(--bm-rgb-white), 0.09);
+
+  /* ---- Glass: composed shadows (highlight + elevation) ---- */
+  --bm-glass-panel-shadow:
+    var(--bm-glass-panel-highlight), var(--bm-elevation-1);
+  --bm-glass-raised-shadow:
+    var(--bm-glass-raised-highlight), var(--bm-elevation-2);
+  --bm-glass-overlay-shadow:
+    var(--bm-glass-overlay-highlight), var(--bm-elevation-3);
+
+  /* ---- Ambient background accents ----
+     Use with the `background` shorthand (the last item is a plain colour). */
+  --bm-ambient-green-alpha: 0.07;
+  --bm-ambient-gold-alpha: 0.06;
+  --bm-ambient-green: radial-gradient(
+    60% 42% at 8% 0%,
+    rgba(var(--bm-rgb-green), var(--bm-ambient-green-alpha)),
+    transparent 70%
+  );
+  --bm-ambient-gold: radial-gradient(
+    50% 38% at 96% 6%,
+    rgba(var(--bm-rgb-gold), var(--bm-ambient-gold-alpha)),
+    transparent 70%
+  );
+  --bm-ambient-canvas:
+    var(--bm-ambient-green), var(--bm-ambient-gold), var(--bm-color-bg);
+
+  /* ---- Motion ----
+     Aliases of the Phase 1 durations and easing, so the existing
+     prefers-reduced-motion override above applies to them automatically. */
+  --bm-motion-duration-fast: var(--bm-duration-fast); /* buttons, hovers */
+  --bm-motion-duration-standard: var(--bm-duration-base); /* cards, menus */
+  --bm-motion-duration-panel: var(--bm-duration-slow); /* dialogs, drawers */
+  --bm-motion-ease-standard: var(--bm-ease);
+  --bm-motion-ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --bm-motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* Ready-made transition lists. None of them include backdrop-filter. */
+  --bm-transition-interactive:
+    background-color var(--bm-motion-duration-fast)
+      var(--bm-motion-ease-standard),
+    border-color var(--bm-motion-duration-fast) var(--bm-motion-ease-standard),
+    color var(--bm-motion-duration-fast) var(--bm-motion-ease-standard),
+    box-shadow var(--bm-motion-duration-standard) var(--bm-motion-ease-standard);
+  --bm-transition-surface:
+    background-color var(--bm-motion-duration-standard)
+      var(--bm-motion-ease-standard),
+    border-color var(--bm-motion-duration-standard)
+      var(--bm-motion-ease-standard),
+    box-shadow var(--bm-motion-duration-standard) var(--bm-motion-ease-standard),
+    opacity var(--bm-motion-duration-standard) var(--bm-motion-ease-standard),
+    transform var(--bm-motion-duration-standard) var(--bm-motion-ease-standard);
+  --bm-transition-panel:
+    transform var(--bm-motion-duration-panel) var(--bm-motion-ease-enter),
+    opacity var(--bm-motion-duration-panel) var(--bm-motion-ease-enter);
+
+  /* ---- Layers (semantic z-index scale) ----
+     Aliases the Phase 1 --bm-z-* values where one exists. Existing module
+     stylesheets are NOT migrated in this phase. Known outliers to migrate
+     later: Scheduling overlays (1000/1100), Audit overlay (100). */
+  --bm-layer-base: var(--bm-z-base); /* normal content */
+  --bm-layer-raised: 10; /* in-flow raised content */
+  --bm-layer-sticky: var(--bm-z-topbar); /* sticky headers and top bar */
+  --bm-layer-nav: var(--bm-z-sidebar); /* fixed sidebar */
+  --bm-layer-dropdown: var(--bm-z-dropdown); /* menus and selects */
+  --bm-layer-nav-backdrop: var(--bm-z-scrim); /* mobile navigation scrim */
+  --bm-layer-nav-drawer: var(--bm-z-drawer); /* mobile navigation drawer */
+  --bm-layer-floating: var(
+    --bm-z-popover
+  ); /* popovers, tooltips, notification panel */
+  --bm-layer-modal-backdrop: 190; /* when backdrop and dialog are separate */
+  --bm-layer-modal: var(
+    --bm-z-modal
+  ); /* dialogs and drawers (single-element overlays) */
+  --bm-layer-modal-nested: 210; /* confirmation over a dialog or drawer */
+  --bm-layer-toast: var(--bm-z-toast); /* toasts and transient notices */
+  --bm-layer-top: 400; /* skip links and anything that must never be covered */
+
+  /* ---- Focus ----
+     The ring colour is surface-aware: neon on dark, dark green on light.
+     index.css switches it inside .bm-main (legacy light canvas) and back
+     for the dark islands. --bm-focus-field-ring-width adds an extra
+     outline to .bm-input-style fields on light surfaces only. */
+  --bm-focus-ring-color: var(--bm-color-focus);
+  --bm-focus-ring-color-on-light: var(--bm-color-focus-on-light);
+  --bm-focus-ring-color-on-dark: var(--bm-color-focus);
+  --bm-focus-glow-on-light: 0 0 0 3px rgba(14, 138, 68, 0.22);
+  --bm-focus-field-ring-width: 0px;
+}
+
+/* ---------------------------------------------------------------------
+   Responsive and low-performance tier: halve all blur radii.
+   --------------------------------------------------------------------- */
+@media (max-width: 720px), (update: slow) {
+  :root {
+    --bm-glass-blur-scale: 0.5;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Solid tier (no blur, near-opaque surfaces).
+   Applied automatically when backdrop-filter is unsupported or the user
+   prefers reduced transparency, and manually with data-glass="solid" on
+   any ancestor. The declarations are intentionally repeated: CSS cannot
+   share a declaration list across at-rules.
+   --------------------------------------------------------------------- */
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  :root {
+    --bm-glass-panel-filter: none;
+    --bm-glass-raised-filter: none;
+    --bm-glass-overlay-filter: none;
+    --bm-glass-panel-bg: rgba(
+      var(--bm-rgb-elevated),
+      var(--bm-glass-panel-alpha-solid)
+    );
+    --bm-glass-raised-bg: rgba(
+      var(--bm-rgb-raised),
+      var(--bm-glass-raised-alpha-solid)
+    );
+    --bm-glass-overlay-bg: rgba(
+      var(--bm-rgb-elevated),
+      var(--bm-glass-overlay-alpha-solid)
+    );
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --bm-glass-panel-filter: none;
+    --bm-glass-raised-filter: none;
+    --bm-glass-overlay-filter: none;
+    --bm-glass-panel-bg: rgba(
+      var(--bm-rgb-elevated),
+      var(--bm-glass-panel-alpha-solid)
+    );
+    --bm-glass-raised-bg: rgba(
+      var(--bm-rgb-raised),
+      var(--bm-glass-raised-alpha-solid)
+    );
+    --bm-glass-overlay-bg: rgba(
+      var(--bm-rgb-elevated),
+      var(--bm-glass-overlay-alpha-solid)
+    );
+  }
+}
+
+[data-glass="solid"] {
+  --bm-glass-panel-filter: none;
+  --bm-glass-raised-filter: none;
+  --bm-glass-overlay-filter: none;
+  --bm-glass-panel-bg: rgba(
+    var(--bm-rgb-elevated),
+    var(--bm-glass-panel-alpha-solid)
+  );
+  --bm-glass-raised-bg: rgba(
+    var(--bm-rgb-raised),
+    var(--bm-glass-raised-alpha-solid)
+  );
+  --bm-glass-overlay-bg: rgba(
+    var(--bm-rgb-elevated),
+    var(--bm-glass-overlay-alpha-solid)
+  );
+}
+
+/* ---------------------------------------------------------------------
+   Forced colours (Windows High Contrast and similar): system colours,
+   hard borders, no blur, no decorative shadows or gradients.
+   --------------------------------------------------------------------- */
+@media (forced-colors: active) {
+  :root {
+    --bm-glass-panel-filter: none;
+    --bm-glass-raised-filter: none;
+    --bm-glass-overlay-filter: none;
+    --bm-glass-panel-bg: Canvas;
+    --bm-glass-raised-bg: Canvas;
+    --bm-glass-overlay-bg: Canvas;
+    --bm-glass-panel-border: CanvasText;
+    --bm-glass-raised-border: CanvasText;
+    --bm-glass-overlay-border: CanvasText;
+    --bm-glass-panel-highlight: inset 0 0 0 0 transparent;
+    --bm-glass-raised-highlight: inset 0 0 0 0 transparent;
+    --bm-glass-overlay-highlight: inset 0 0 0 0 transparent;
+    --bm-glass-panel-shadow: none;
+    --bm-glass-raised-shadow: none;
+    --bm-glass-overlay-shadow: none;
+    --bm-elevation-1: none;
+    --bm-elevation-2: none;
+    --bm-elevation-3: none;
+    --bm-ambient-green: none;
+    --bm-ambient-gold: none;
+    --bm-ambient-canvas: none;
+    --bm-focus-ring-color: Highlight;
   }
 }
