@@ -1,5 +1,21 @@
-/* Transport theme: auth pages, application shell and Home dashboard.
-   Everything is prefixed bm- so existing pages are not affected. */
+/* =====================================================================
+   Application theme: global canvas, shared control structure, Home
+   dashboard and Accounts page.
+
+   Phase 5.3.6 + 5.3.7: the application is dark everywhere.
+   - .bm-main (the content column owned by layouts/AppShell.jsx) is now the
+     approved dark canvas for every page. The old light canvas, the legacy
+     variable re-declarations (--text, --text-h, --bg, --border, ...) and the
+     purple (#7c3aed) focus and primary colours are gone.
+   - Colours come from styles/tokens.css. Shared control colours (buttons,
+     inputs, alerts, focus) are owned by styles/design-system.css, which loads
+     after this file. This file only keeps the STRUCTURE (size, padding,
+     layout) those primitives still rely on.
+   - The Home dashboard keeps its existing glass surfaces (Phase 4.1).
+     Glassmorphism for other modules belongs to Phase 5.6 and is not added.
+   - The application shell (sidebar, topbar, drawer) lives in
+     layouts/appShell.css.
+   ===================================================================== */
 
 html,
 body,
@@ -26,105 +42,69 @@ body {
 .bm-icon {
   flex: none;
 }
-.bm-muted {
-  color: #667085;
+
+/* ---- Canvas ----
+   Every page renders inside .bm-main, so this one rule gives the whole
+   application the Obsidian background with the faint green / gold ambient
+   glows. Module stylesheets still contain identical
+   .bm-main:has(.xx-page) blocks; they are now redundant but harmless. */
+.bm-main {
+  color: var(--bm-color-text-secondary);
+  background: var(--bm-ambient-canvas);
+  color-scheme: dark;
 }
 
-/* ---- Tones ---- */
+/* ---- Tones (semantic tone tokens) ----
+   Used by the Home stat cards. violet -> accent (gold), blue -> info. */
 .bm-tone-green {
-  --t-bg: #ecfdf3;
-  --t-fg: #067647;
-  --t-bd: #abefc6;
+  --t-bg: var(--bm-tone-success-bg);
+  --t-fg: var(--bm-tone-success-fg);
+  --t-bd: var(--bm-tone-success-bd);
 }
 .bm-tone-blue {
-  --t-bg: #eff8ff;
-  --t-fg: #175cd3;
-  --t-bd: #b2ddff;
+  --t-bg: var(--bm-tone-info-bg);
+  --t-fg: var(--bm-tone-info-fg);
+  --t-bd: var(--bm-tone-info-bd);
 }
 .bm-tone-violet {
-  --t-bg: #f4f3ff;
-  --t-fg: #5925dc;
-  --t-bd: #d9d6fe;
+  --t-bg: var(--bm-tone-accent-bg);
+  --t-fg: var(--bm-tone-accent-fg);
+  --t-bd: var(--bm-tone-accent-bd);
 }
 .bm-tone-amber {
-  --t-bg: #fffaeb;
-  --t-fg: #b54708;
-  --t-bd: #fedf89;
+  --t-bg: var(--bm-tone-warning-bg);
+  --t-fg: var(--bm-tone-warning-fg);
+  --t-bd: var(--bm-tone-warning-bd);
 }
 .bm-tone-red {
-  --t-bg: #fef3f2;
-  --t-fg: #b42318;
-  --t-bd: #fecdca;
+  --t-bg: var(--bm-tone-danger-bg);
+  --t-fg: var(--bm-tone-danger-fg);
+  --t-bd: var(--bm-tone-danger-bd);
+}
+.bm-tone-neutral {
+  --t-bg: var(--bm-tone-neutral-bg);
+  --t-fg: var(--bm-tone-neutral-fg);
+  --t-bd: var(--bm-tone-neutral-bd);
 }
 
-/* ---- Shared controls ---- */
+/* ---- Shared controls: structure only ----
+   Colours, borders, radius, hover, active, disabled and focus states for
+   .bm-btn, .bm-input and .bm-label come from styles/design-system.css. */
 .bm-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   height: 40px;
   padding: 0 16px;
   font: inherit;
   font-size: 14px;
-  font-weight: 500;
-  color: #101828;
-  background: #fff;
-  border: 1px solid #d5d9e0;
-  border-radius: 8px;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
   cursor: pointer;
   white-space: nowrap;
-  transition:
-    background-color 0.15s,
-    border-color 0.15s;
-}
-.bm-btn:hover:not(:disabled) {
-  background: #f9fafb;
-  border-color: #c4cad4;
-}
-.bm-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-.bm-btn:focus-visible,
-.bm-password-toggle:focus-visible,
-.bm-nav-item:focus-visible,
-.bm-signout:focus-visible,
-.bm-menu-btn:focus-visible,
-.bm-sidebar-close:focus-visible,
-.bm-module:focus-visible,
-.bm-link:focus-visible {
-  outline: 2px solid #7c3aed;
-  outline-offset: 2px;
-}
-.bm-btn-primary {
-  color: #fff;
-  background: #7c3aed;
-  border-color: #7c3aed;
-}
-.bm-btn-primary:hover:not(:disabled) {
-  background: #6d28d9;
-  border-color: #6d28d9;
-}
-.bm-btn-light {
-  color: #0b1b3a;
-  background: #fff;
-  border-color: #fff;
-}
-.bm-btn-light:hover:not(:disabled) {
-  background: #eef3ff;
-  border-color: #eef3ff;
 }
 .bm-btn-sm {
   height: 32px;
   padding: 0 12px;
   font-size: 13px;
-}
-.bm-btn-block {
-  width: 100%;
-  height: 44px;
-  margin-top: 4px;
 }
 .bm-spin {
   animation: bm-spin 0.9s linear infinite;
@@ -135,108 +115,17 @@ body {
   }
 }
 
-.bm-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
 .bm-label {
-  font-size: 14px;
-  font-weight: 500;
-  color: #344054;
   margin: 0;
 }
 .bm-input {
-  width: 100%;
   height: 44px;
   padding: 0 12px;
   font: inherit;
   font-size: 16px;
-  color: #101828;
-  background: #fff;
-  border: 1px solid #d5d9e0;
-  border-radius: 8px;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
-}
-.bm-input:focus-visible {
-  outline: none;
-  border-color: #7c3aed;
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.16);
-}
-.bm-input:disabled {
-  opacity: 0.6;
-}
-.bm-password {
-  position: relative;
-}
-.bm-password .bm-input {
-  padding-right: 44px;
-}
-.bm-password-toggle {
-  position: absolute;
-  top: 50%;
-  right: 6px;
-  transform: translateY(-50%);
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  color: #667085;
-  background: transparent;
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.bm-password-toggle:hover:not(:disabled) {
-  color: #101828;
-  background: #eef0f3;
-  border: 0;
 }
 
-.bm-alert {
-  padding: 10px 12px;
-  font-size: 14px;
-  line-height: 1.45;
-  border: 1px solid;
-  border-radius: 8px;
-}
-.bm-alert-error {
-  color: #b42318;
-  background: #fef3f2;
-  border-color: #fecdca;
-}
-.bm-alert-info {
-  color: #1d2939;
-  background: #f4f3ff;
-  border-color: #d9d6fe;
-}
-
-/* ---- Auth layout ---- */
-.bm-auth {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  min-height: 100svh;
-  text-align: left;
-  color-scheme: light;
-}
-.bm-auth-brand {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-  padding: 44px 48px;
-  color: #c7d3ea;
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 40px
-      40px,
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0
-      0 / 40px 40px,
-    linear-gradient(160deg, #11295a 0%, #0b1b3a 55%, #08142c 100%);
-}
+/* ---- Logo (used by the sidebar in layouts/AppShell.jsx) ---- */
 .bm-logo {
   display: flex;
   align-items: center;
@@ -249,108 +138,27 @@ body {
   flex: none;
   width: 36px;
   height: 36px;
-  color: #0b1b3a;
-  background: #f6b73c;
+  color: var(--bm-color-text-on-primary);
+  background: var(--bm-color-primary);
   border-radius: 10px;
 }
 .bm-logo-name {
   font-size: 16px;
   font-weight: 600;
-  color: #fff;
   letter-spacing: -0.01em;
-}
-.bm-brand-copy {
-  max-width: 460px;
-}
-.bm-brand-headline {
-  margin: 0;
-  font-size: 34px;
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  color: #fff;
-}
-.bm-brand-text {
-  margin: 12px 0 0;
-  font-size: 16px;
-  line-height: 1.55;
-  color: #a9b9d8;
-}
-.bm-bus {
-  width: 100%;
-  max-width: 520px;
-  height: auto;
-  margin-block: auto;
-}
-.bm-brand-points {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 14px;
-}
-.bm-brand-points li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.bm-brand-points .bm-icon {
-  color: #f6b73c;
+  color: var(--bm-color-text);
 }
 
-.bm-auth-panel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 32px 24px;
-  background: #f6f7f9;
-}
-.bm-auth-card {
-  width: 100%;
-  max-width: 420px;
-  padding: 32px;
-  color: #475467;
-  background: #fff;
-  border: 1px solid #e6e8ec;
-  border-radius: 16px;
-  box-shadow: 0 8px 24px -12px rgba(16, 24, 40, 0.18);
-}
-.bm-auth-title {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: #101828;
-}
-.bm-auth-sub {
-  margin: 4px 0 20px;
-  font-size: 14px;
-  color: #667085;
-}
-.bm-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.bm-auth-foot {
-  margin: 0;
-  font-size: 13px;
-  color: #667085;
-  text-align: center;
-}
-
+/* ---- Full-page centred states (session check, startup error in App.jsx) ---- */
 .bm-center {
   flex: 1;
   display: grid;
   place-items: center;
   padding: 16px;
   min-height: 100svh;
-  background: #f6f7f9;
-  color-scheme: light;
+  color: var(--bm-color-text-secondary);
+  background: var(--bm-color-bg);
+  color-scheme: dark;
 }
 .bm-center-card {
   display: flex;
@@ -359,268 +167,30 @@ body {
   width: 100%;
   max-width: 400px;
   padding: 28px;
-  background: #fff;
-  border: 1px solid #e6e8ec;
+  color: var(--bm-color-text-secondary);
+  background: var(--bm-color-surface);
+  border: 1px solid var(--bm-color-border);
   border-radius: 14px;
 }
-
-/* ---- Application shell ---- */
-.bm-app {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  min-height: 100vh;
-  align-items: start;
-}
-
-.bm-skip {
-  position: absolute;
-  left: 12px;
-  top: -48px;
-  z-index: 300;
-  padding: 8px 12px;
-  color: #fff;
-  background: #0b1b3a;
-  border-radius: 8px;
-}
-.bm-skip:focus {
-  top: 12px;
-}
-
-.bm-sidebar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 240px;
-  height: 100vh;
-  height: 100dvh;
-  overflow-y: auto;
-  overflow-x: hidden;
-  display: flex;
-  flex-direction: column;
-  z-index: 50;
-}
-
-.bm-sidebar-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0 6px;
-}
-.bm-sidebar-close {
-  display: none;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  color: #c7d3ea;
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  cursor: pointer;
-}
-.bm-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1;
-  overflow-y: auto;
-}
-.bm-nav-heading {
-  padding: 0 10px 6px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #6f86b3;
-}
-.bm-nav-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  height: 40px;
-  padding: 0 10px;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  text-align: left;
-  color: #c7d3ea;
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  cursor: pointer;
-  transition:
-    background-color 0.12s,
-    color 0.12s;
-}
-.bm-nav-item:hover:not(:disabled) {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.07);
-  border: 0;
-}
-.bm-nav-item.is-active {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.12);
-}
-.bm-nav-item.is-active::before {
-  content: "";
-  position: absolute;
-  left: -14px;
-  top: 8px;
-  bottom: 8px;
-  width: 3px;
-  background: #f6b73c;
-  border-radius: 0 3px 3px 0;
-}
-
-.bm-sidebar-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-}
-.bm-user {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: 0 6px;
-}
-.bm-user-avatar {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #0b1b3a;
-  background: #f6b73c;
-  border-radius: 50%;
-}
-.bm-user-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.bm-user-email {
-  overflow: hidden;
-  font-size: 13px;
-  font-weight: 500;
-  color: #fff;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.bm-user-role {
-  font-size: 12px;
-  color: #8fa5cf;
-}
-.bm-signout {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  height: 38px;
-  padding: 0 10px;
-  font: inherit;
-  font-size: 14px;
-  color: #c7d3ea;
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  cursor: pointer;
-}
-.bm-signout:hover:not(:disabled) {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.07);
-  border: 0;
-}
-
-/* Main area. The variables below re-theme the existing Accounts page (which
-   reads the global colour variables) so it stays light inside the new shell. */
-.bm-main {
-  --text: #475467;
-  --text-h: #101828;
-  --bg: #fff;
-  --border: #e6e8ec;
-  --code-bg: #f2f4f7;
-  --accent: #7c3aed;
-  --accent-bg: rgba(124, 58, 237, 0.08);
-  --accent-border: rgba(124, 58, 237, 0.4);
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  color: #475467;
-  background: #f6f7f9;
-  color-scheme: light;
-}
-.bm-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 56px;
-  padding: 0 24px;
-  background: rgba(255, 255, 255, 0.92);
-  border-bottom: 1px solid #e6e8ec;
-  backdrop-filter: blur(6px);
-}
-.bm-menu-btn {
-  display: none;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  color: #101828;
-  background: #fff;
-  border: 1px solid #d5d9e0;
-  border-radius: 8px;
-  cursor: pointer;
-}
-.bm-topbar-title {
-  flex: 1;
+.bm-auth-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 24px;
   font-weight: 600;
-  color: #101828;
-}
-.bm-role-chip {
-  padding: 3px 10px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: #344054;
-  background: #f2f4f7;
-  border: 1px solid #e6e8ec;
-  border-radius: 999px;
-}
-.bm-content {
-  width: 100%;
-  max-width: 1440px;
-  margin-inline: auto;
-  padding: 20px 24px;
-}
-/* The Audit page brings its own padding and background; avoid doubling them. */
-.bm-content > .al {
-  padding: 0;
-  background: transparent;
-  border-radius: 0;
-}
-.bm-scrim {
-  display: none;
+  letter-spacing: -0.02em;
+  color: var(--bm-color-text);
 }
 
-/* ---- Home dashboard ---- */
+/* =====================================================================
+   Home dashboard
+   The page sits directly on the dark .bm-main canvas. It has no frame of
+   its own. Spacing is unchanged.
+   ===================================================================== */
 .bm-home {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  padding: var(--bm-space-5);
+  color: var(--bm-color-text-secondary);
 }
 .bm-hero {
   display: flex;
@@ -628,22 +198,34 @@ body {
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  padding: 24px 28px;
-  color: #c7d3ea;
+  padding: 22px;
+  color: var(--bm-color-text-secondary);
+  border: 1px solid var(--bm-color-border);
+  border-top: 2px solid var(--bm-color-accent);
   border-radius: 14px;
-  background: linear-gradient(135deg, #11295a 0%, #0b1b3a 70%);
+  background:
+    radial-gradient(
+      70% 120% at 0% 0%,
+      var(--bm-color-primary-soft),
+      transparent 65%
+    ),
+    linear-gradient(
+      135deg,
+      var(--bm-color-surface) 0%,
+      var(--bm-color-bg-subtle) 100%
+    );
 }
 .bm-hero-date {
   margin: 0;
   font-size: 13px;
-  color: #8fa5cf;
+  color: var(--bm-color-text-muted);
 }
 .bm-hero-title {
   margin: 2px 0 6px;
   font-size: 26px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: #fff;
+  color: var(--bm-color-text);
 }
 .bm-hero-sub {
   margin: 0;
@@ -651,7 +233,7 @@ body {
   overflow-wrap: anywhere;
 }
 .bm-hero-sub strong {
-  color: #fff;
+  color: var(--bm-color-text);
   font-weight: 600;
 }
 .bm-hero-role {
@@ -659,16 +241,29 @@ body {
   padding: 2px 10px;
   font-size: 12.5px;
   font-weight: 500;
-  color: #0b1b3a;
-  background: #f6b73c;
+  color: var(--bm-color-accent-hover);
+  background: var(--bm-color-accent-soft);
+  border: 1px solid var(--bm-color-accent-border);
   border-radius: 999px;
   white-space: nowrap;
+}
+
+/* The hero button keeps the green accent of the hero. */
+.bm-home .bm-hero .bm-btn.bm-btn-light {
+  color: var(--bm-color-primary);
+  background: var(--bm-color-primary-soft);
+  border-color: var(--bm-color-primary-border);
+}
+.bm-home .bm-hero .bm-btn.bm-btn-light:hover:not(:disabled) {
+  color: var(--bm-color-text-on-primary);
+  background: var(--bm-color-primary);
+  border-color: var(--bm-color-primary);
 }
 
 .bm-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 16px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -677,11 +272,12 @@ body {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 16px 18px;
-  background: #fff;
-  border: 1px solid #e6e8ec;
+  padding: 14px 16px;
+  background: var(--bm-color-surface);
+  border: 1px solid var(--bm-color-border);
+  border-left: 3px solid var(--t-fg, var(--bm-color-border-strong));
   border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  box-shadow: var(--bm-shadow-sm);
 }
 .bm-stat-top {
   display: flex;
@@ -692,7 +288,7 @@ body {
 .bm-stat-label {
   font-size: 13px;
   font-weight: 500;
-  color: #667085;
+  color: var(--bm-color-text-muted);
 }
 .bm-stat-icon {
   display: grid;
@@ -705,23 +301,6 @@ body {
   border: 1px solid var(--t-bd);
   border-radius: 8px;
 }
-
-.bm-stats {
-  gap: 12px;
-}
-
-.bm-two {
-  gap: 16px;
-}
-
-.bm-hero {
-  padding: 22px;
-}
-
-.bm-stat {
-  padding: 14px 16px;
-}
-
 .bm-stat-value {
   display: flex;
   align-items: center;
@@ -730,14 +309,14 @@ body {
   font-size: 26px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: #101828;
+  color: var(--bm-color-text);
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
 .bm-stat-note {
   margin-top: 2px;
   font-size: 12.5px;
-  color: #667085;
+  color: var(--bm-color-text-muted);
 }
 
 .bm-two {
@@ -747,15 +326,15 @@ body {
   align-items: start;
 }
 .bm-panel {
-  background: #fff;
-  border: 1px solid #e6e8ec;
+  background: var(--bm-color-surface);
+  border: 1px solid var(--bm-color-border);
   border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  box-shadow: var(--bm-shadow-sm);
   overflow: hidden;
 }
 .bm-panel-head {
   padding: 16px 20px;
-  border-bottom: 1px solid #e6e8ec;
+  border-bottom: 1px solid var(--bm-color-border);
 }
 .bm-panel-head-row {
   display: flex;
@@ -767,12 +346,12 @@ body {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
-  color: #101828;
+  color: var(--bm-color-text);
 }
 .bm-panel-sub {
   margin: 2px 0 0;
   font-size: 13px;
-  color: #667085;
+  color: var(--bm-color-text-muted);
 }
 .bm-panel-body {
   padding: 8px 20px 12px;
@@ -792,16 +371,24 @@ body {
   font: inherit;
   font-size: 13px;
   font-weight: 500;
-  color: #6d28d9;
+  color: var(--bm-color-primary);
   background: transparent;
   border: 0;
   cursor: pointer;
   white-space: nowrap;
 }
 .bm-link:hover:not(:disabled) {
-  color: #5b21b6;
+  color: var(--bm-color-primary-hover);
   background: transparent;
   border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bm-home .bm-link:focus-visible,
+.bm-home .bm-module:focus-visible,
+.bm-home .bm-btn:focus-visible {
+  outline: var(--bm-focus-ring-width) solid var(--bm-color-focus);
+  outline-offset: var(--bm-focus-ring-offset);
 }
 
 .bm-list {
@@ -817,7 +404,7 @@ body {
   justify-content: space-between;
   gap: 12px;
   padding: 11px 0;
-  border-bottom: 1px solid #eef0f3;
+  border-bottom: 1px solid var(--bm-color-border);
 }
 .bm-list-row:last-child {
   border-bottom: 0;
@@ -831,27 +418,27 @@ body {
   overflow: hidden;
   font-size: 14px;
   font-weight: 500;
-  color: #101828;
+  color: var(--bm-color-text);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .bm-list-sub {
   overflow: hidden;
   font-size: 12.5px;
-  color: #667085;
+  color: var(--bm-color-text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .bm-list-time {
   flex: none;
   font-size: 12.5px;
-  color: #667085;
+  color: var(--bm-color-text-muted);
   font-variant-numeric: tabular-nums;
 }
 .bm-list-more {
   padding: 10px 0 2px;
   font-size: 13px;
-  color: #667085;
+  color: var(--bm-color-text-muted);
 }
 .bm-empty {
   display: flex;
@@ -860,7 +447,10 @@ body {
   margin: 0;
   padding: 14px 0;
   font-size: 14px;
-  color: #667085;
+  color: var(--bm-color-text-muted);
+}
+.bm-empty .bm-icon {
+  color: var(--bm-color-primary);
 }
 
 .bm-modules {
@@ -880,9 +470,9 @@ body {
   padding: 12px 14px;
   font: inherit;
   text-align: left;
-  color: #101828;
-  background: #fff;
-  border: 1px solid #e6e8ec;
+  color: var(--bm-color-text);
+  background: var(--bm-color-surface-raised);
+  border: 1px solid var(--bm-color-border-strong);
   border-radius: 10px;
 }
 .bm-module.is-live {
@@ -892,12 +482,14 @@ body {
     background-color 0.15s;
 }
 .bm-module.is-live:hover {
-  background: #faf8ff;
-  border-color: #c9b6f5;
+  background: var(--bm-color-surface-hover);
+  border-color: var(--bm-color-primary-border);
 }
 .bm-module.is-planned {
-  background: #fafbfc;
-  color: #667085;
+  background: var(--bm-color-bg-subtle);
+  border-color: var(--bm-color-border);
+  border-style: dashed;
+  color: var(--bm-color-text-muted);
 }
 .bm-module-icon {
   display: grid;
@@ -905,13 +497,15 @@ body {
   flex: none;
   width: 36px;
   height: 36px;
-  color: #5925dc;
-  background: #f4f3ff;
+  color: var(--bm-color-primary);
+  background: var(--bm-color-primary-soft);
+  border: 1px solid var(--bm-color-primary-border);
   border-radius: 9px;
 }
 .bm-module.is-planned .bm-module-icon {
-  color: #98a2b3;
-  background: #f2f4f7;
+  color: var(--bm-color-text-muted);
+  background: var(--bm-color-surface);
+  border-color: var(--bm-color-border);
 }
 .bm-module-text {
   display: flex;
@@ -925,26 +519,29 @@ body {
 }
 .bm-module-desc {
   font-size: 12.5px;
-  color: #667085;
+  color: var(--bm-color-text-muted);
 }
 .bm-module-go {
-  color: #98a2b3;
+  color: var(--bm-color-text-muted);
+}
+.bm-module.is-live:hover .bm-module-go {
+  color: var(--bm-color-primary);
 }
 .bm-tag {
   flex: none;
   padding: 2px 8px;
   font-size: 11.5px;
   font-weight: 500;
-  color: #667085;
-  background: #f2f4f7;
-  border: 1px solid #e6e8ec;
+  color: var(--bm-color-text-muted);
+  background: var(--bm-color-surface);
+  border: 1px solid var(--bm-color-border);
   border-radius: 999px;
 }
 
 .bm-skel {
   display: block;
   height: 12px;
-  background: #eceef2;
+  background: var(--bm-color-surface-raised);
   border-radius: 6px;
   animation: bm-pulse 1.4s ease-in-out infinite;
 }
@@ -963,21 +560,111 @@ body {
   padding: 14px 0;
 }
 
-.bm-main {
-  grid-column: 2;
-  min-width: 0;
-  width: 100%;
-  margin-left: 0;
-  min-height: 100vh;
+/* ---- Home: glass surfaces (existing since Phase 4.1; unchanged) ----
+   The canvas itself now comes from the global .bm-main rule above. This
+   block only defines the glass variables the Home surfaces consume. */
+.bm-main:has(.bm-home) {
+  --bm-glass-bg: rgba(23, 28, 25, 0.62);
+  --bm-glass-bg-strong: rgba(31, 38, 34, 0.7);
+  --bm-glass-bg-quiet: rgba(14, 18, 16, 0.5);
+  --bm-glass-border: rgba(255, 255, 255, 0.08);
+  --bm-glass-border-strong: rgba(255, 255, 255, 0.12);
+  --bm-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --bm-glass-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.7);
+  --bm-glass-blur: blur(14px) saturate(120%);
 }
 
-.bm-content img {
-  max-width: 100%;
+.bm-home .bm-hero,
+.bm-home .bm-stat,
+.bm-home .bm-panel {
+  background-color: var(--bm-glass-bg);
+  border-color: var(--bm-glass-border);
+  box-shadow: var(--bm-glass-highlight), var(--bm-glass-shadow);
+  -webkit-backdrop-filter: var(--bm-glass-blur);
+  backdrop-filter: var(--bm-glass-blur);
+}
+
+/* Hero keeps its gold top edge and its soft green glow, now translucent. */
+.bm-home .bm-hero {
+  border-top-color: var(--bm-color-accent);
+  background:
+    radial-gradient(
+      70% 120% at 0% 0%,
+      rgba(69, 227, 125, 0.1),
+      transparent 65%
+    ),
+    var(--bm-glass-bg);
+}
+
+/* Stat cards keep their 3px tone edge (border-left-color comes from --t-fg). */
+.bm-home .bm-stat {
+  border-left-color: var(--t-fg, var(--bm-color-border-strong));
+}
+
+/* Panels: lighter separators inside the glass. */
+.bm-home .bm-panel-head {
+  border-bottom-color: var(--bm-glass-border);
+  background: rgba(255, 255, 255, 0.015);
+}
+.bm-home .bm-list-row {
+  border-bottom-color: var(--bm-glass-border);
+}
+
+/* Module tiles: live tiles are raised glass, planned tiles stay quieter and
+   dashed so they still read as unavailable. */
+.bm-home .bm-module {
+  background-color: var(--bm-glass-bg-strong);
+  border-color: var(--bm-glass-border-strong);
+  box-shadow: var(--bm-glass-highlight);
+  -webkit-backdrop-filter: var(--bm-glass-blur);
+  backdrop-filter: var(--bm-glass-blur);
+}
+.bm-home .bm-module.is-live:hover {
+  background-color: rgba(38, 46, 42, 0.78);
+  border-color: var(--bm-color-primary-border);
+}
+.bm-home .bm-module.is-planned {
+  background-color: var(--bm-glass-bg-quiet);
+  border-color: var(--bm-glass-border);
+  box-shadow: none;
+}
+.bm-home .bm-module.is-planned .bm-module-icon,
+.bm-home .bm-tag {
+  background-color: rgba(255, 255, 255, 0.03);
+  border-color: var(--bm-glass-border);
+}
+
+/* Fallback: browsers without backdrop-filter get near-opaque surfaces. */
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .bm-main:has(.bm-home) {
+    --bm-glass-bg: rgba(23, 28, 25, 0.94);
+    --bm-glass-bg-strong: rgba(31, 38, 34, 0.95);
+    --bm-glass-bg-quiet: rgba(14, 18, 16, 0.92);
+  }
+}
+
+/* Reduced transparency preference: opaque surfaces, no blur. */
+@media (prefers-reduced-transparency: reduce) {
+  .bm-main:has(.bm-home) {
+    --bm-glass-bg: var(--bm-color-surface);
+    --bm-glass-bg-strong: var(--bm-color-surface-raised);
+    --bm-glass-bg-quiet: var(--bm-color-bg-subtle);
+  }
+  .bm-home .bm-hero,
+  .bm-home .bm-stat,
+  .bm-home .bm-panel,
+  .bm-home .bm-module {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* ==========================================================
    ACCOUNTS PAGE — Transport Command Center
-   Scoped styles: only affects AccountsPage.jsx
+   Scoped styles: only affects AccountsPage.jsx. The page sits directly on
+   the dark .bm-main canvas, like every other module page.
    ========================================================== */
 
 .accounts {
@@ -986,7 +673,7 @@ body {
   gap: 20px;
   width: 100%;
   min-width: 0;
-  color: #475467;
+  color: var(--bm-color-text-secondary);
 }
 
 /* Page heading */
@@ -1003,7 +690,7 @@ body {
   font-size: 23px;
   font-weight: 650;
   letter-spacing: -0.025em;
-  color: #101828;
+  color: var(--bm-color-text);
 }
 
 /* Main two-column layout */
@@ -1026,17 +713,17 @@ body {
 .accounts .card {
   min-width: 0;
   padding: 20px;
-  background: #fff;
-  border: 1px solid #e6e8ec;
+  background: var(--bm-color-surface);
+  border: 1px solid var(--bm-color-border);
   border-radius: 12px;
-  box-shadow: 0 2px 5px rgba(16, 24, 40, 0.04);
+  box-shadow: var(--bm-shadow-sm);
 }
 
 .accounts .card h2 {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
-  color: #101828;
+  color: var(--bm-color-text);
 }
 
 /* Account list */
@@ -1057,7 +744,7 @@ body {
 }
 
 .accounts thead {
-  background: #f8f9fb;
+  background: var(--bm-color-bg-subtle);
 }
 
 .accounts th {
@@ -1066,16 +753,16 @@ body {
   font-weight: 650;
   letter-spacing: 0.055em;
   text-transform: uppercase;
-  color: #667085;
-  border-bottom: 1px solid #e6e8ec;
+  color: var(--bm-color-text-muted);
+  border-bottom: 1px solid var(--bm-color-border);
   white-space: nowrap;
 }
 
 .accounts td {
   padding: 14px 16px;
   font-size: 13px;
-  color: #344054;
-  border-bottom: 1px solid #eef0f3;
+  color: var(--bm-color-text-secondary);
+  border-bottom: 1px solid var(--bm-color-border);
   vertical-align: middle;
 }
 
@@ -1088,16 +775,17 @@ body {
 }
 
 .accounts tbody tr:hover {
-  background: #f9fafb;
+  background: var(--bm-color-surface-raised);
 }
 
 .accounts tbody tr.selected {
-  background: #f4f6fb;
+  background: var(--bm-color-primary-soft);
+  box-shadow: inset 3px 0 0 var(--bm-color-primary);
 }
 
 .accounts td:first-child {
   font-weight: 500;
-  color: #101828;
+  color: var(--bm-color-text);
   overflow-wrap: anywhere;
 }
 
@@ -1111,16 +799,19 @@ body {
   padding: 0 12px;
   font-size: 12px;
   font-weight: 600;
-  color: #173568;
-  background: #eef3ff;
-  border: 1px solid #d7e2f5;
+  color: var(--bm-color-primary);
+  background: var(--bm-color-primary-soft);
+  border: 1px solid var(--bm-color-primary-border);
   border-radius: 7px;
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 
 .accounts td button:hover {
-  background: #dfe9fa;
+  color: var(--bm-color-text-on-primary);
+  background: var(--bm-color-primary);
 }
 
 /* Status badges */
@@ -1136,22 +827,22 @@ body {
 }
 
 .accounts .badge.ok {
-  color: #067647;
-  background: #ecfdf3;
-  border: 1px solid #abefc6;
+  color: var(--bm-tone-success-fg);
+  background: var(--bm-tone-success-bg);
+  border: 1px solid var(--bm-tone-success-bd);
 }
 
 .accounts .badge.off {
-  color: #b42318;
-  background: #fef3f2;
-  border: 1px solid #fecdca;
+  color: var(--bm-tone-danger-fg);
+  background: var(--bm-tone-danger-bg);
+  border: 1px solid var(--bm-tone-danger-bd);
 }
 
 /* Create account and details cards */
 .accounts .side > .card > h2 {
   padding-bottom: 14px;
   margin-bottom: 16px;
-  border-bottom: 1px solid #eef0f3;
+  border-bottom: 1px solid var(--bm-color-border);
 }
 
 .accounts .card label,
@@ -1160,7 +851,7 @@ body {
   margin-bottom: 7px;
   font-size: 12px;
   font-weight: 600;
-  color: #344054;
+  color: var(--bm-color-text-secondary);
 }
 
 .accounts .card input,
@@ -1171,9 +862,9 @@ body {
   padding: 0 11px;
   font: inherit;
   font-size: 13px;
-  color: #101828;
-  background: #fff;
-  border: 1px solid #d5d9e0;
+  color: var(--bm-color-text);
+  background: var(--bm-color-bg-subtle);
+  border: 1px solid var(--bm-color-border-strong);
   border-radius: 8px;
   outline: none;
   transition:
@@ -1181,15 +872,22 @@ body {
     box-shadow 0.15s;
 }
 
+.accounts .card input:hover:not(:disabled),
+.accounts .card select:hover:not(:disabled) {
+  border-color: var(--bm-color-border-hover);
+}
+
 .accounts .card input:focus,
 .accounts .card select:focus {
-  border-color: #173568;
-  box-shadow: 0 0 0 3px rgba(23, 53, 104, 0.1);
+  border-color: var(--bm-color-primary);
+  box-shadow: var(--bm-focus-glow);
 }
 
 .accounts .card input:disabled,
 .accounts .card select:disabled {
-  background: #f2f4f7;
+  color: var(--bm-color-text-disabled);
+  background: var(--bm-color-bg);
+  border-color: var(--bm-color-border);
   cursor: not-allowed;
 }
 
@@ -1221,9 +919,9 @@ body {
 .accounts .detail .row-between button {
   padding: 6px 11px;
   font-size: 12px;
-  color: #475467;
-  background: #f2f4f7;
-  border: 1px solid #e6e8ec;
+  color: var(--bm-color-text-secondary);
+  background: var(--bm-color-surface-raised);
+  border: 1px solid var(--bm-color-border-strong);
   border-radius: 7px;
   cursor: pointer;
 }
@@ -1234,22 +932,22 @@ body {
   gap: 10px 12px;
   margin: 0;
   padding: 14px;
-  background: #f8f9fb;
-  border: 1px solid #eef0f3;
+  background: var(--bm-color-bg-subtle);
+  border: 1px solid var(--bm-color-border);
   border-radius: 9px;
 }
 
 .accounts .detail .info dt {
   font-size: 12px;
   font-weight: 600;
-  color: #667085;
+  color: var(--bm-color-text-muted);
 }
 
 .accounts .detail .info dd {
   min-width: 0;
   margin: 0;
   font-size: 12px;
-  color: #101828;
+  color: var(--bm-color-text);
   overflow-wrap: anywhere;
 }
 
@@ -1280,9 +978,9 @@ body {
   font: inherit;
   font-size: 12px;
   font-weight: 600;
-  color: #344054;
-  background: #fff;
-  border: 1px solid #d5d9e0;
+  color: var(--bm-color-text);
+  background: var(--bm-color-surface-raised);
+  border: 1px solid var(--bm-color-border-strong);
   border-radius: 8px;
   cursor: pointer;
   transition:
@@ -1292,7 +990,8 @@ body {
 
 .accounts .inline-row button:hover:not(:disabled),
 .accounts .detail .row-between button:hover {
-  background: #f2f4f7;
+  background: var(--bm-color-surface-hover);
+  border-color: var(--bm-color-border-hover);
 }
 
 .accounts button:disabled {
@@ -1302,28 +1001,31 @@ body {
 
 /* Primary and danger actions */
 .accounts button.primary {
-  color: #fff;
-  background: #102957;
-  border-color: #102957;
+  color: var(--bm-color-text-on-primary);
+  background: var(--bm-color-primary);
+  border-color: var(--bm-color-primary);
 }
 
 .accounts button.primary:hover:not(:disabled) {
-  background: #173568;
+  background: var(--bm-color-primary-hover);
+  border-color: var(--bm-color-primary-hover);
 }
 
 .accounts button.danger {
-  color: #b42318;
-  background: #fff;
-  border-color: #fecdca;
+  color: var(--bm-tone-danger-fg);
+  background: var(--bm-tone-danger-bg);
+  border-color: var(--bm-tone-danger-bd);
 }
 
 .accounts button.danger:hover:not(:disabled) {
-  background: #fef3f2;
+  color: #fff;
+  background: #b42318;
+  border-color: #b42318;
 }
 
 /* Supporting text and feedback */
 .accounts .muted {
-  color: #667085;
+  color: var(--bm-color-text-muted);
 }
 
 .accounts .small {
@@ -1341,20 +1043,20 @@ body {
 }
 
 .accounts .message.success {
-  color: #067647;
-  background: #ecfdf3;
-  border-color: #abefc6;
+  color: var(--bm-feedback-success-text);
+  background: var(--bm-feedback-success-bg);
+  border-color: var(--bm-feedback-success-border);
 }
 
 .accounts .message.error {
-  color: #b42318;
-  background: #fef3f2;
-  border-color: #fecdca;
+  color: var(--bm-feedback-danger-text);
+  background: var(--bm-feedback-danger-bg);
+  border-color: var(--bm-feedback-danger-border);
 }
 
 /* Keyboard accessibility */
 .accounts button:focus-visible {
-  outline: 2px solid #173568;
+  outline: var(--bm-focus-ring-width) solid var(--bm-color-focus);
   outline-offset: 2px;
 }
 
@@ -1423,80 +1125,14 @@ body {
 
 /* ---- Responsive ---- */
 @media (max-width: 900px) {
-  .bm-auth {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .bm-auth-brand {
-    padding: 22px 20px;
-    gap: 8px;
-  }
-  .bm-brand-headline {
-    font-size: 22px;
-  }
-  .bm-brand-text,
-  .bm-bus,
-  .bm-brand-points {
-    display: none;
-  }
-  .bm-auth-panel {
-    padding: 24px 16px;
-    justify-content: flex-start;
-  }
-
-  .bm-app {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .bm-main {
-    grid-column: 1;
-    width: 100%;
-    margin-left: 0;
-  }
-
-  .bm-sidebar {
-    position: fixed;
-    inset: 0 auto 0 0;
-    z-index: 120;
-    width: 280px;
-    max-width: 86vw;
-    visibility: hidden;
-    transform: translateX(-100%);
-    transition:
-      transform 0.2s ease-out,
-      visibility 0.2s;
-  }
-  .bm-sidebar.is-open {
-    visibility: visible;
-    transform: none;
-    box-shadow: 12px 0 32px -8px rgba(8, 20, 44, 0.5);
-  }
-  .bm-sidebar-close {
-    display: grid;
-  }
-  .bm-scrim {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 110;
-    background: rgba(8, 20, 44, 0.5);
-  }
-  .bm-menu-btn {
-    display: grid;
-  }
-  .bm-topbar {
-    padding: 0 16px;
-  }
-  .bm-content {
-    padding: 16px;
-  }
   .bm-two {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 520px) {
-  .bm-auth-card {
-    padding: 24px 20px;
+  .bm-home {
+    padding: var(--bm-space-4) 14px;
   }
   .bm-hero {
     padding: 20px;
@@ -1527,25 +1163,8 @@ body {
   .bm-skel {
     animation: none;
   }
-  .bm-sidebar,
-  .bm-nav-item,
   .bm-input,
   .bm-btn {
     transition: none;
-  }
-}
-
-@media (max-height: 800px) and (min-width: 901px) {
-  .bm-topbar {
-    min-height: 48px;
-  }
-
-  .bm-content {
-    padding-top: 14px;
-    padding-bottom: 14px;
-  }
-
-  .bm-app {
-    min-height: 100vh;
   }
 }

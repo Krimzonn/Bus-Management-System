@@ -1,0 +1,312 @@
+/* =====================================================================
+   PHASE 5.6 — App-wide glassmorphism (additive, CSS only).
+   Loaded through an @import at the top of styles/accessibility.css, so it
+   comes after design-system.css and every feature stylesheet.
+
+   Everything here reuses the Phase 5.2 glass tokens in styles/tokens.css:
+   --bm-glass-{panel,raised,overlay}-{bg,filter,border,highlight,shadow}.
+   Those tokens already carry the fallbacks:
+     - blur radii are halved at 720px and below (and on slow displays);
+     - no backdrop-filter support  -> near-opaque surfaces;
+     - prefers-reduced-transparency -> near-opaque surfaces, no blur;
+     - forced-colors                -> Canvas surfaces, no blur, no shadows.
+   Blur is never transitioned or animated.
+
+   What is glass:   topbar, sidebar, Home cards and panels, module
+                    statistic cards, detail panels, dialogs and drawers,
+                    the notification panel, the landing header / badge /
+                    service cards, and the login and registration cards.
+   What stays opaque: tables and table panels, list panels, form inputs,
+                    badges, toasts, skeleton loaders, and every control
+                    inside a glass surface.
+
+   Two CSS facts shaped this file:
+   1. backdrop-filter makes an element the containing block for its
+      position:fixed descendants. Glass is therefore NOT applied to any
+      element that contains a dialog. Known cases left opaque on purpose:
+        - .rec-card        (the driver-registration dialog renders inside)
+        - .dr-detail panel and the .dr-dialog-drawer (DriverAccountLink
+          renders its confirmation dialog inside the profile)
+   2. Glass inside glass is wasted work. The Home module tiles sit inside
+      glass panels, so they lose their own blur here.
+
+   Borders are left as they are: several cards use a coloured left or top
+   edge (--t-fg), and overriding border-color would remove it.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   Application shell
+   --------------------------------------------------------------------- */
+.bm-topbar {
+  background-color: var(--bm-glass-raised-bg);
+  box-shadow: var(--bm-glass-raised-highlight);
+  -webkit-backdrop-filter: var(--bm-glass-raised-filter);
+  backdrop-filter: var(--bm-glass-raised-filter);
+}
+
+.bm-sidebar {
+  background-color: var(--bm-glass-panel-bg);
+  box-shadow: var(--bm-glass-panel-highlight);
+  -webkit-backdrop-filter: var(--bm-glass-panel-filter);
+  backdrop-filter: var(--bm-glass-panel-filter);
+}
+
+/* The mobile drawer slides over page content, so it uses the stronger level. */
+@media (max-width: 900px) {
+  .bm-sidebar {
+    background-color: var(--bm-glass-overlay-bg);
+    -webkit-backdrop-filter: var(--bm-glass-overlay-filter);
+    backdrop-filter: var(--bm-glass-overlay-filter);
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Home dashboard
+   theme.css already builds the Home glass from its own --bm-glass-* names.
+   Point those names at the shared tokens, so blur, alpha and fallbacks come
+   from one place. Rules declared in theme.css keep working unchanged.
+   --------------------------------------------------------------------- */
+.bm-main:has(.bm-home) {
+  --bm-glass-bg: var(--bm-glass-panel-bg);
+  --bm-glass-bg-strong: var(--bm-glass-raised-bg);
+  --bm-glass-bg-quiet: rgba(var(--bm-rgb-obsidian), 0.5);
+  --bm-glass-border: var(--bm-glass-panel-border);
+  --bm-glass-border-strong: var(--bm-glass-raised-border);
+  --bm-glass-highlight: var(--bm-glass-panel-highlight);
+  --bm-glass-shadow: var(--bm-elevation-1);
+  --bm-glass-blur: var(--bm-glass-panel-filter);
+}
+
+/* Module tiles live inside glass panels: no nested blur. */
+.bm-home .bm-panel .bm-module {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ---------------------------------------------------------------------
+   Statistic cards (module pages and Audit)
+   Only background, shadow and blur are set; the coloured edge stays.
+   --------------------------------------------------------------------- */
+.bus-stat,
+.dr-stat,
+.dr-page .dr-sum,
+.mt-page .mt-stat,
+.rpt-stat,
+.sc-stat,
+.al-stat {
+  background-color: var(--bm-glass-panel-bg);
+  box-shadow: var(--bm-glass-panel-shadow);
+  -webkit-backdrop-filter: var(--bm-glass-panel-filter);
+  backdrop-filter: var(--bm-glass-panel-filter);
+}
+
+/* Hover on the clickable cards: stay translucent instead of turning opaque. */
+.dr-page .dr-sum:hover,
+.mt-page .mt-stat:hover,
+.sc-stat:hover {
+  background-color: var(--bm-glass-raised-bg);
+}
+
+/* Pressed / active: keep the tone tint, layered over glass instead of an
+   opaque surface. Declared after the hover rules above on purpose. */
+.dr-page .dr-sum.is-active {
+  background:
+    linear-gradient(var(--t-bg), var(--t-bg)), var(--bm-glass-panel-bg);
+}
+.mt-page .mt-stat[aria-pressed="true"] {
+  background:
+    linear-gradient(var(--t-bg), var(--t-bg)), var(--bm-glass-panel-bg);
+}
+.sc-stat[aria-pressed="true"] {
+  background:
+    linear-gradient(
+      var(--t-bg, var(--bm-color-primary-soft)),
+      var(--t-bg, var(--bm-color-primary-soft))
+    ),
+    var(--bm-glass-panel-bg);
+}
+
+/* ---------------------------------------------------------------------
+   Detail panels (side panels on wide screens)
+   Their confirmation dialogs render as siblings, not children, so a
+   backdrop-filter here is safe. The Drivers profile is the exception and
+   stays opaque (see the header note).
+   --------------------------------------------------------------------- */
+.rt-panel.rt-detail,
+.sc-panel.sc-detail {
+  background-color: var(--bm-glass-panel-bg);
+  box-shadow: var(--bm-glass-panel-shadow);
+  -webkit-backdrop-filter: var(--bm-glass-panel-filter);
+  backdrop-filter: var(--bm-glass-panel-filter);
+}
+
+/* ---------------------------------------------------------------------
+   Dialogs and drawers
+   --------------------------------------------------------------------- */
+.bus-dialog,
+.rt-dialog,
+.mt-dialog,
+.fu-dialog,
+.sc-dialog,
+.dr-dialog-modal,
+.dr-dialog-confirm,
+.al-drawer {
+  background-color: var(--bm-glass-overlay-bg);
+  -webkit-backdrop-filter: var(--bm-glass-overlay-filter);
+  backdrop-filter: var(--bm-glass-overlay-filter);
+}
+
+/* Centred dialogs get the highlight too. Drawers keep their own shadow
+   (it is removed on small screens by the module stylesheets). */
+.bus-dialog-modal,
+.bus-dialog-confirm,
+.rt-dialog-modal,
+.rt-dialog-confirm,
+.mt-dialog-modal,
+.mt-dialog-confirm,
+.fu-dialog-modal,
+.fu-dialog-confirm,
+.sc-dialog-modal,
+.sc-dialog-confirm,
+.dr-dialog-modal,
+.dr-dialog-confirm {
+  box-shadow: var(--bm-glass-overlay-shadow);
+}
+
+/* Dialog footers and the scheduling detail header sit on glass: let it show. */
+.bus-dialog-foot,
+.rt-dialog-foot,
+.dr-dialog-foot,
+.sc-dialog-foot,
+.mt-dialog-foot,
+.fu-dialog-foot,
+.sc-panel.sc-detail .sc-detail-head,
+.sc-dialog .sc-detail-head {
+  background: rgba(var(--bm-rgb-obsidian), 0.35);
+}
+
+/* ---------------------------------------------------------------------
+   Notification panel (portaled to <body>)
+   The panel is glass; its rows become transparent so the glass is visible.
+   Skeletons, banners and buttons stay opaque.
+   --------------------------------------------------------------------- */
+.ntf-panel {
+  background-color: var(--bm-glass-overlay-bg);
+  -webkit-backdrop-filter: var(--bm-glass-overlay-filter);
+  backdrop-filter: var(--bm-glass-overlay-filter);
+}
+.ntf-head {
+  background: rgba(var(--bm-rgb-obsidian), 0.35);
+}
+.ntf-item {
+  background: transparent;
+}
+.ntf-item.is-unread {
+  background: linear-gradient(var(--ntf-unread-bg), var(--ntf-unread-bg));
+}
+
+/* ---------------------------------------------------------------------
+   Accounts page: the create and details cards (the list holds a table and
+   stays opaque).
+   --------------------------------------------------------------------- */
+.accounts .side > .card {
+  background-color: var(--bm-glass-panel-bg);
+  box-shadow: var(--bm-glass-panel-shadow);
+  -webkit-backdrop-filter: var(--bm-glass-panel-filter);
+  backdrop-filter: var(--bm-glass-panel-filter);
+}
+
+/* ---------------------------------------------------------------------
+   Landing page
+   --------------------------------------------------------------------- */
+.lp {
+  background: var(--bm-ambient-canvas);
+}
+.lp .lp-header {
+  background-color: var(--bm-glass-raised-bg);
+  box-shadow: var(--bm-glass-raised-highlight);
+  -webkit-backdrop-filter: var(--bm-glass-raised-filter);
+  backdrop-filter: var(--bm-glass-raised-filter);
+}
+.lp-badge {
+  background-color: var(--bm-glass-raised-bg);
+  box-shadow: var(--bm-glass-raised-shadow);
+  -webkit-backdrop-filter: var(--bm-glass-raised-filter);
+  backdrop-filter: var(--bm-glass-raised-filter);
+}
+.lp-card {
+  background-color: var(--bm-glass-panel-bg);
+  box-shadow: var(--bm-glass-panel-shadow);
+  -webkit-backdrop-filter: var(--bm-glass-panel-filter);
+  backdrop-filter: var(--bm-glass-panel-filter);
+}
+
+/* ---------------------------------------------------------------------
+   Login and registration
+   --------------------------------------------------------------------- */
+.au-main {
+  background: var(--bm-ambient-canvas);
+}
+.au .au-card {
+  background-color: var(--bm-glass-raised-bg);
+  box-shadow: var(--bm-glass-raised-shadow);
+  -webkit-backdrop-filter: var(--bm-glass-raised-filter);
+  backdrop-filter: var(--bm-glass-raised-filter);
+}
+
+/* ---------------------------------------------------------------------
+   Fallbacks for the few values that are not token-based.
+   (Token-based surfaces already switch themselves.)
+   --------------------------------------------------------------------- */
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .bm-main:has(.bm-home) {
+    --bm-glass-bg-quiet: var(--bm-color-bg-subtle);
+  }
+  .bus-dialog-foot,
+  .rt-dialog-foot,
+  .dr-dialog-foot,
+  .sc-dialog-foot,
+  .mt-dialog-foot,
+  .fu-dialog-foot,
+  .sc-panel.sc-detail .sc-detail-head,
+  .sc-dialog .sc-detail-head,
+  .ntf-head {
+    background: var(--bm-color-bg-subtle);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .bm-main:has(.bm-home) {
+    --bm-glass-bg-quiet: var(--bm-color-bg-subtle);
+  }
+  .bus-dialog-foot,
+  .rt-dialog-foot,
+  .dr-dialog-foot,
+  .sc-dialog-foot,
+  .mt-dialog-foot,
+  .fu-dialog-foot,
+  .sc-panel.sc-detail .sc-detail-head,
+  .sc-dialog .sc-detail-head,
+  .ntf-head {
+    background: var(--bm-color-bg-subtle);
+  }
+  .ntf-item {
+    background: var(--bm-color-surface);
+  }
+  .ntf-item.is-unread {
+    background:
+      linear-gradient(var(--ntf-unread-bg), var(--ntf-unread-bg)),
+      var(--bm-color-surface);
+  }
+}
+
+/* Forced colours: the glass tokens already resolve to Canvas with no blur
+   and no shadow. Keep the notification rows readable on Canvas too. */
+@media (forced-colors: active) {
+  .ntf-item,
+  .ntf-item.is-unread {
+    background: Canvas;
+  }
+}

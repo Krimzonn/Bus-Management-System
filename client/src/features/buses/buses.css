@@ -1,35 +1,48 @@
 /* =====================================================================
    Bus management (pages/BusesPage.jsx and features/buses/*)
-   Scoped under .bus-page, except .sr-only (see note below).
+   Scoped under .bus-page.
+   The shared .sr-only utility lives in client/src/index.css (Phase 5.2).
+
+   Phase 5.3.3: dark theme. Opaque surfaces (glassmorphism is deferred).
+   The purple accent is replaced by the approved neon green. All colours
+   come from the Phase 1 / 5.2 tokens in styles/tokens.css.
+
+   Structure note: the details drawer, form dialog and confirmation
+   (.bus-overlay / .bus-dialog, from Dialog.jsx) render inside .bus-page,
+   so the tokens below apply to them. The drawer embeds MaintenanceHistory
+   and FuelHistory, which are styled in maintenance.css and fuel.css and
+   carry their own tokens; both resolve to the same dark palette.
    ===================================================================== */
 
-/* The existing Accounts and Audit pages already use .sr-only, but no stylesheet
-   defined it, so their "screen reader only" text was visible. Defined here once. */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+/* ---- Dark canvas for this page only ----
+   The legacy .bm-main canvas is intentionally left alone. While the Buses
+   page is mounted, the canvas turns dark and the focus ring switches back
+   to neon. Kept as a single, un-grouped selector: :has() inside a selector
+   list would invalidate the whole list in browsers that lack :has(). */
+.bm-main:has(.bus-page) {
+  background: var(--bm-ambient-canvas);
+  color: var(--bm-color-text-secondary);
+  color-scheme: dark;
+  --bm-focus-ring-color: var(--bm-focus-ring-color-on-dark);
+  --bm-focus-field-ring-width: 0px;
 }
 
 .bus-page {
-  --bp-surface: #ffffff;
-  --bp-subtle: #fafbfc;
-  --bp-border: #e6e8ec;
-  --bp-border-strong: #d5d9e0;
-  --bp-text: #101828;
-  --bp-text-2: #475467;
-  --bp-text-3: #667085;
-  --bp-accent: #7c3aed;
-  --bp-accent-soft: #f5f0ff;
-  --bp-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --bp-surface: var(--bm-color-surface);
+  --bp-raised: var(--bm-color-surface-raised);
+  --bp-subtle: var(--bm-color-bg-subtle);
+  --bp-hover: var(--bm-color-surface-hover);
+  --bp-border: var(--bm-color-border);
+  --bp-border-strong: var(--bm-color-border-strong);
+  --bp-text: var(--bm-color-text);
+  --bp-text-2: var(--bm-color-text-secondary);
+  --bp-text-3: var(--bm-color-text-muted);
+  --bp-accent: var(--bm-color-primary);
+  --bp-accent-soft: var(--bm-color-primary-soft);
+  --bp-shadow: var(--bm-shadow-sm);
+  --bm-focus-ring-color: var(--bm-focus-ring-color-on-dark);
 
-  color-scheme: light;
+  color-scheme: dark;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -61,21 +74,21 @@
   }
 }
 
-/* ---- Tones ---- */
+/* ---- Tones (semantic tone tokens; every badge keeps its text label) ---- */
 .bus-tone-green {
-  --t-bg: #ecfdf3;
-  --t-fg: #067647;
-  --t-bd: #abefc6;
+  --t-bg: var(--bm-tone-success-bg);
+  --t-fg: var(--bm-tone-success-fg);
+  --t-bd: var(--bm-tone-success-bd);
 }
 .bus-tone-amber {
-  --t-bg: #fffaeb;
-  --t-fg: #b54708;
-  --t-bd: #fedf89;
+  --t-bg: var(--bm-tone-warning-bg);
+  --t-fg: var(--bm-tone-warning-fg);
+  --t-bd: var(--bm-tone-warning-bd);
 }
 .bus-tone-grey {
-  --t-bg: #f2f4f7;
-  --t-fg: #344054;
-  --t-bd: #d0d5dd;
+  --t-bg: var(--bm-tone-neutral-bg);
+  --t-fg: var(--bm-tone-neutral-fg);
+  --t-bd: var(--bm-tone-neutral-bd);
 }
 .bus-badge {
   display: inline-flex;
@@ -99,10 +112,11 @@
   background: currentColor;
   border-radius: 50%;
 }
+/* Archived: transparent fill, dashed border, no status dot. */
 .bus-badge-archived {
-  --t-bg: #ffffff;
-  --t-fg: #667085;
-  --t-bd: #98a2b3;
+  --t-bg: transparent;
+  --t-fg: var(--bm-color-text-secondary);
+  --t-bd: var(--bm-color-border-hover);
   border-style: dashed;
 }
 .bus-badge-archived::before {
@@ -114,9 +128,14 @@
   gap: 6px;
 }
 
-/* ---- Buttons and small controls ---- */
+/* ---- Buttons and small controls (built on the shared dark .bm-btn) ---- */
 .bus-page .bm-btn svg {
   flex: none;
+}
+.bus-page .bm-btn:focus-visible,
+.bus-page .bus-icon-btn:focus-visible {
+  outline: var(--bm-focus-ring-width) solid var(--bm-focus-ring-color);
+  outline-offset: 2px;
 }
 .bus-page .bus-btn-ghost {
   color: var(--bp-text-2);
@@ -125,26 +144,41 @@
   box-shadow: none;
 }
 .bus-page .bus-btn-ghost:hover:not(:disabled) {
-  background: #eef0f3;
+  color: var(--bp-text);
+  background: var(--bp-hover);
   border-color: transparent;
 }
+
+/* Danger (outline): light-red text on an opaque dark-red tint. */
 .bus-page .bus-btn-danger {
-  color: #b42318;
-  border-color: #fecdca;
+  color: var(--bm-feedback-danger-text);
+  background: var(--bm-feedback-danger-bg);
+  border-color: var(--bm-feedback-danger-border);
 }
-.bus-page .bus-btn-danger:hover:not(:disabled) {
-  background: #fef3f2;
-  border-color: #fda29b;
+.bus-page .bus-btn-danger:hover:not(:disabled),
+.bus-page .bus-btn-danger:active:not(:disabled) {
+  color: #fecaca;
+  background: color-mix(
+    in srgb,
+    var(--bm-color-danger) 20%,
+    var(--bm-feedback-danger-bg)
+  );
+  border-color: var(--bm-color-danger);
 }
+
+/* Danger (solid): the destructive confirm button. */
 .bus-page .bus-btn-danger-solid {
   color: #fff;
   background: #d92d20;
   border-color: #d92d20;
 }
-.bus-page .bus-btn-danger-solid:hover:not(:disabled) {
+.bus-page .bus-btn-danger-solid:hover:not(:disabled),
+.bus-page .bus-btn-danger-solid:active:not(:disabled) {
+  color: #fff;
   background: #b42318;
   border-color: #b42318;
 }
+
 .bus-page .bus-icon-btn {
   display: grid;
   place-items: center;
@@ -157,23 +191,17 @@
   border: 0;
   border-radius: 8px;
   cursor: pointer;
+  transition:
+    background-color var(--bm-duration-fast) var(--bm-ease),
+    color var(--bm-duration-fast) var(--bm-ease);
 }
 .bus-page .bus-icon-btn:hover:not(:disabled) {
   color: var(--bp-text);
-  background: #eef0f3;
-}
-.bus-page .bus-icon-btn:focus-visible {
-  outline: 2px solid var(--bp-accent);
-  outline-offset: 2px;
+  background: var(--bp-raised);
 }
 .bus-page .bus-icon-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-.bus-page .bm-alert-success {
-  color: #067647;
-  background: #ecfdf3;
-  border-color: #abefc6;
 }
 
 /* ---- Header ---- */
@@ -210,7 +238,7 @@
   font-weight: 500;
   color: var(--bp-text-2);
   background: var(--bp-surface);
-  border: 1px solid var(--bp-border);
+  border: 1px solid var(--bp-border-strong);
   border-radius: 999px;
 }
 .bus-header-actions {
@@ -252,6 +280,7 @@
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
+  color: var(--bp-text);
   font-variant-numeric: tabular-nums;
 }
 .bus-stat-note {
@@ -259,7 +288,7 @@
   color: var(--bp-text-3);
 }
 
-/* ---- Panels ---- */
+/* ---- Panels (opaque) ---- */
 .bus-panel {
   position: relative;
   overflow: hidden;
@@ -270,6 +299,7 @@
 }
 .bus-panel-head {
   padding: 16px 20px;
+  background: var(--bp-subtle);
   border-bottom: 1px solid var(--bp-border);
 }
 .bus-page .bus-panel-title {
@@ -303,37 +333,52 @@
   font: inherit;
   font-size: 14px;
   color: var(--bp-text);
-  background-color: var(--bp-surface);
+  background-color: var(--bp-subtle);
   border: 1px solid var(--bp-border-strong);
   border-radius: 8px;
-  box-shadow: var(--bp-shadow);
+  box-shadow: none;
   transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
+    border-color var(--bm-duration-fast) var(--bm-ease),
+    box-shadow var(--bm-duration-base) var(--bm-ease);
 }
 .bus-page .bus-input::placeholder {
-  color: #98a2b3;
+  color: var(--bp-text-3);
+  opacity: 0.8;
 }
+.bus-page .bus-input:hover:not(:disabled) {
+  border-color: var(--bm-color-border-hover);
+}
+/* Border and glow carry focus; the transparent outline keeps a visible
+   ring in forced-colours mode. */
 .bus-page .bus-input:focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
   border-color: var(--bp-accent);
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.16);
+  box-shadow: var(--bm-focus-glow);
 }
 .bus-page .bus-input:disabled {
-  color: var(--bp-text-3);
-  background-color: #f2f4f7;
+  color: var(--bm-color-text-disabled);
+  background-color: var(--bm-color-bg);
+  border-color: var(--bp-border);
   cursor: not-allowed;
 }
 .bus-page .bus-input[aria-invalid="true"] {
-  border-color: #d92d20;
+  border-color: var(--bm-color-danger);
 }
+.bus-page .bus-input[aria-invalid="true"]:focus-visible {
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.22);
+}
+/* Select arrow: stroke is #8b968f (--bm-color-text-muted), visible on dark. */
 .bus-page .bus-select {
   padding-right: 34px;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b968f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
   cursor: pointer;
+}
+.bus-page .bus-select option {
+  color: var(--bp-text);
+  background-color: var(--bp-surface);
 }
 .bus-field-hint {
   margin-top: 6px !important;
@@ -343,7 +388,7 @@
 .bus-field-error {
   margin-top: 6px !important;
   font-size: 12.5px;
-  color: #b42318;
+  color: var(--bm-feedback-danger-text);
 }
 .bus-search {
   position: relative;
@@ -353,7 +398,7 @@
   top: 50%;
   left: 12px;
   transform: translateY(-50%);
-  color: #98a2b3;
+  color: var(--bp-text-3);
   pointer-events: none;
 }
 .bus-page .bus-search-input {
@@ -379,7 +424,7 @@
 /* ---- Table ---- */
 .bus-table-scroll {
   overflow-x: auto;
-  transition: opacity 0.15s;
+  transition: opacity var(--bm-duration-base) var(--bm-ease);
 }
 .bus-panel[aria-busy="true"] .bus-table-scroll {
   opacity: 0.55;
@@ -404,7 +449,7 @@
 .bus-page .bus-table td {
   padding: 12px 16px;
   vertical-align: middle;
-  color: var(--bp-text);
+  color: var(--bp-text-2);
   border-bottom: 1px solid var(--bp-border);
 }
 .bus-page .bus-table tbody tr:last-child td {
@@ -412,13 +457,14 @@
 }
 .bus-page .bus-table tbody tr {
   cursor: pointer;
-  transition: background-color 0.12s;
+  transition: background-color var(--bm-duration-fast) var(--bm-ease);
 }
 .bus-page .bus-table tbody tr:hover {
-  background: var(--bp-subtle);
+  background: var(--bp-raised);
 }
 .bus-page .bus-table tbody tr.is-selected {
   background: var(--bp-accent-soft);
+  box-shadow: inset 3px 0 0 var(--bp-accent);
 }
 .bus-number {
   display: inline-flex;
@@ -428,10 +474,12 @@
 }
 .bus-number-text {
   font-weight: 600;
+  color: var(--bp-text);
 }
 .bus-category {
   font-family: var(--mono, ui-monospace, Consolas, monospace);
   font-size: 13px;
+  color: var(--bp-text);
 }
 .bus-page .bus-table td.bus-td-actions {
   width: 1%;
@@ -509,7 +557,7 @@
 .bus-skel {
   display: block;
   height: 12px;
-  background: #eceef2;
+  background: var(--bp-raised);
   border-radius: 6px;
   animation: bus-pulse 1.4s ease-in-out infinite;
 }
@@ -540,15 +588,15 @@
   width: 46px;
   height: 46px;
   margin-bottom: 6px;
-  color: #344054;
-  background: #f2f4f7;
-  border: 1px solid #d0d5dd;
+  color: var(--bm-color-primary);
+  background: var(--bm-color-primary-soft);
+  border: 1px solid var(--bm-color-primary-border);
   border-radius: 12px;
 }
 .bus-state-icon-red {
-  color: #b42318;
-  background: #fef3f2;
-  border-color: #fecdca;
+  color: var(--bm-tone-danger-fg);
+  background: var(--bm-tone-danger-bg);
+  border-color: var(--bm-tone-danger-bd);
 }
 .bus-page .bus-state-title {
   font-size: 15px;
@@ -562,13 +610,16 @@
   margin-top: 12px;
 }
 
-/* ---- Dialogs, drawer, confirmation ---- */
+/* ---- Dialogs, drawer, confirmation ----
+   The scrim is the shared overlay token. Dark panels on a dark scrim need
+   an explicit edge, so every dialog gets a visible 1px border plus the
+   shared elevation shadow. */
 .bus-overlay {
   position: fixed;
   inset: 0;
   z-index: 200;
   display: flex;
-  background: rgba(16, 24, 40, 0.42);
+  background: var(--bm-color-overlay);
   animation: bus-fade 0.15s ease-out;
 }
 .bus-overlay-drawer {
@@ -584,14 +635,16 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  color: var(--bp-text);
+  color: var(--bp-text-2);
   background: var(--bp-surface);
+  border: 1px solid var(--bp-border-strong);
   outline: none;
 }
 .bus-dialog-drawer {
   width: min(520px, 100%);
   height: 100%;
-  box-shadow: -12px 0 32px -8px rgba(16, 24, 40, 0.2);
+  border-width: 0 0 0 1px;
+  box-shadow: var(--bm-elevation-3);
   animation: bus-slide 0.2s ease-out;
 }
 .bus-dialog-modal,
@@ -599,7 +652,7 @@
   width: min(520px, 100%);
   max-height: 100%;
   border-radius: 16px;
-  box-shadow: 0 24px 48px -12px rgba(16, 24, 40, 0.3);
+  box-shadow: var(--bm-elevation-3);
 }
 .bus-dialog-confirm {
   width: min(440px, 100%);
@@ -634,6 +687,7 @@
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
+  color: var(--bp-text);
   overflow-wrap: anywhere;
 }
 .bus-badge-row + .bus-dialog-title {
@@ -717,6 +771,7 @@
 }
 .bus-dl dd {
   min-width: 0;
+  color: var(--bp-text);
   overflow-wrap: anywhere;
 }
 .bus-fieldset {
@@ -740,9 +795,17 @@
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
+  color: var(--bp-text);
+  background: var(--bp-subtle);
   border: 1px solid var(--bp-border-strong);
   border-radius: 10px;
   cursor: pointer;
+  transition:
+    background-color var(--bm-duration-fast) var(--bm-ease),
+    border-color var(--bm-duration-fast) var(--bm-ease);
+}
+.bus-radio:hover {
+  border-color: var(--bm-color-border-hover);
 }
 .bus-radio input {
   margin: 0;
@@ -753,7 +816,7 @@
   border-color: var(--bp-accent);
 }
 .bus-radio:has(input:focus-visible) {
-  outline: 2px solid var(--bp-accent);
+  outline: var(--bm-focus-ring-width) solid var(--bm-focus-ring-color);
   outline-offset: 2px;
 }
 .bus-danger-zone {
@@ -764,7 +827,9 @@
   margin: 0 0 12px !important;
 }
 
-/* ---- Toast ---- */
+/* ---- Toast ----
+   Raised dark surface with a strong border and elevation, so it stays
+   clearly separate from the near-black page. Neon icon marks success. */
 .bus-toast-region {
   position: fixed;
   left: 50%;
@@ -782,15 +847,16 @@
   gap: 10px;
   padding: 10px 12px 10px 14px;
   font-size: 14px;
-  color: #fff;
-  background: #101828;
+  color: var(--bp-text);
+  background: var(--bp-raised);
+  border: 1px solid var(--bm-color-border-hover);
   border-radius: 10px;
-  box-shadow: 0 12px 28px -8px rgba(16, 24, 40, 0.5);
+  box-shadow: var(--bm-elevation-2);
   pointer-events: auto;
   animation: bus-fade 0.15s ease-out;
 }
 .bus-toast svg {
-  color: #6ce9a6;
+  color: var(--bm-color-primary);
 }
 .bus-toast-close {
   display: grid;
@@ -799,18 +865,19 @@
   height: 24px;
   margin-left: auto;
   padding: 0;
-  color: #d0d5dd;
+  color: var(--bp-text-3);
   background: transparent;
   border: 0;
   border-radius: 6px;
   cursor: pointer;
 }
 .bus-toast-close:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.12);
+  color: var(--bp-text);
+  background: var(--bp-hover);
 }
 .bus-toast-close:focus-visible {
-  outline: 2px solid #fff;
+  outline: var(--bm-focus-ring-width) solid var(--bm-focus-ring-color);
+  outline-offset: 2px;
 }
 
 /* ---- Responsive ---- */
@@ -933,6 +1000,7 @@
   }
   .bus-dialog-drawer {
     width: 100%;
+    border-width: 0;
     box-shadow: none;
   }
   .bus-dialog-head {

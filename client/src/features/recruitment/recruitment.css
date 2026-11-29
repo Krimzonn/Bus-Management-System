@@ -1,11 +1,63 @@
+/* =====================================================================
+   Recruitment (features/recruitment/RecruitmentPage.jsx)
+   Everything is prefixed rec- and scoped under .rec-page.
+   Phase 5.3.2: dark theme. Opaque surfaces, no glassmorphism. All colours
+   come from the Phase 1 / 5.2 tokens in styles/tokens.css.
+
+   Relationships:
+   - RecruitmentPage imports drivers.css; the driver-registration dialog
+     (DriverFormDialog) is styled there (.dr-overlay). This file does not
+     restyle it.
+   - Inputs and buttons use the shared .bm-input / .bm-btn / .bm-alert
+     primitives, which design-system.css already styles as dark.
+   - Headings read explicit colours here instead of the legacy --text-h
+     variable, which .bm-main redeclares as a light-theme dark colour.
+   ===================================================================== */
+
+/* ---- Dark canvas for this page only ----
+   The legacy .bm-main canvas is intentionally left alone. While the
+   Recruitment page is mounted, the canvas turns dark and the focus ring
+   switches back to neon. Kept as a single, un-grouped selector: :has()
+   inside a selector list would invalidate the whole list in browsers that
+   lack :has(). */
+.bm-main:has(.rec-page) {
+  background: var(--bm-ambient-canvas);
+  color: var(--bm-color-text-secondary);
+  color-scheme: dark;
+  --bm-focus-ring-color: var(--bm-focus-ring-color-on-dark);
+  --bm-focus-field-ring-width: 0px;
+}
+
 .rec-page {
+  --rec-surface: var(--bm-color-surface);
+  --rec-raised: var(--bm-color-surface-raised);
+  --rec-subtle: var(--bm-color-bg-subtle);
+  --rec-hover: var(--bm-color-surface-hover);
+  --rec-border: var(--bm-color-border);
+  --rec-border-strong: var(--bm-color-border-strong);
+  --rec-text: var(--bm-color-text);
+  --rec-text-2: var(--bm-color-text-secondary);
+  --rec-text-3: var(--bm-color-text-muted);
+  --rec-accent: var(--bm-color-accent);
+  --rec-accent-text: var(--bm-color-accent-hover);
+  --rec-selected: var(--bm-color-primary-soft);
+
+  color-scheme: dark;
   max-width: 1100px;
   margin: 0 auto;
   padding: clamp(12px, 3vw, 32px);
-  color: #142b46;
+  color: var(--rec-text-2);
+}
+.rec-page h1,
+.rec-page h2,
+.rec-page h3 {
+  color: var(--rec-text);
 }
 .rec-page header {
   margin-bottom: 24px;
+}
+.rec-page header > p:not(.rec-eyebrow) {
+  color: var(--rec-text-3);
 }
 .rec-page h1 {
   font-size: clamp(1.7rem, 4vw, 2.5rem);
@@ -14,17 +66,18 @@
 .rec-eyebrow {
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: #836b36;
+  color: var(--rec-accent-text);
   font-weight: 700;
   font-size: 0.75rem;
 }
 .rec-card {
-  background: #fff;
-  border: 1px solid #e1e6ed;
+  background: var(--rec-surface);
+  border: 1px solid var(--rec-border);
   border-radius: 14px;
   padding: clamp(16px, 3vw, 26px);
   margin: 16px 0;
-  box-shadow: 0 3px 12px #142b4609;
+  color: var(--rec-text-2);
+  box-shadow: var(--bm-shadow-sm);
 }
 .rec-card h2 {
   margin: 0 0 14px;
@@ -35,6 +88,7 @@
   gap: 6px;
   font-weight: 600;
   font-size: 0.9rem;
+  color: var(--rec-text-2);
   min-width: 0;
 }
 .rec-form {
@@ -71,43 +125,76 @@
   align-items: center;
   gap: 12px;
   text-align: start;
-  border: 1px solid #e1e6ed;
-  background: #fafbfc;
+  border: 1px solid var(--rec-border);
+  background: var(--rec-subtle);
   border-radius: 9px;
   padding: 13px;
-  color: inherit;
+  color: var(--rec-text);
   cursor: pointer;
   transition:
-    background 180ms,
-    border-color 180ms;
+    background-color var(--bm-duration-base) var(--bm-ease),
+    border-color var(--bm-duration-base) var(--bm-ease);
 }
-.rec-list-item:hover {
-  background: #f5f0e4;
-  border-color: #b49b62;
+.rec-list-item:hover:not(:disabled) {
+  background: var(--rec-raised);
+  border-color: var(--bm-color-accent-border);
+}
+.rec-list-item:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.rec-list-item:focus-visible {
+  outline: var(--bm-focus-ring-width) solid var(--bm-focus-ring-color);
+  outline-offset: 2px;
+}
+.rec-list-item strong {
+  color: var(--rec-text);
 }
 .rec-list-item small,
 .rec-history small {
   display: block;
-  color: #526276;
+  color: var(--rec-text-3);
   margin-top: 4px;
   overflow-wrap: anywhere;
 }
+
+/* ---- Status badges (semantic tone tokens; every badge keeps its label) ---- */
 .rec-badge {
+  --t-bg: var(--bm-tone-neutral-bg);
+  --t-fg: var(--bm-tone-neutral-fg);
+  --t-bd: var(--bm-tone-neutral-bd);
   border-radius: 999px;
-  background: #e8edf4;
-  padding: 6px 10px;
+  color: var(--t-fg);
+  background: var(--t-bg);
+  border: 1px solid var(--t-bd);
+  padding: 5px 10px;
   font-size: 0.78rem;
   font-weight: 700;
   white-space: nowrap;
 }
-.rec-selected {
-  background: #e1f3e7;
-  color: #21613b;
+.rec-badge.rec-submitted {
+  --t-bg: var(--bm-tone-info-bg);
+  --t-fg: var(--bm-tone-info-fg);
+  --t-bd: var(--bm-tone-info-bd);
 }
-.rec-rejected {
-  background: #fbe7e7;
-  color: #8a3030;
+.rec-badge.rec-under_review,
+.rec-badge.rec-test_interview {
+  --t-bg: var(--bm-tone-warning-bg);
+  --t-fg: var(--bm-tone-warning-fg);
+  --t-bd: var(--bm-tone-warning-bd);
 }
+.rec-badge.rec-selected {
+  --t-bg: var(--bm-tone-success-bg);
+  --t-fg: var(--bm-tone-success-fg);
+  --t-bd: var(--bm-tone-success-bd);
+}
+.rec-badge.rec-rejected {
+  --t-bg: var(--bm-tone-danger-bg);
+  --t-fg: var(--bm-tone-danger-fg);
+  --t-bd: var(--bm-tone-danger-bd);
+}
+
+/* ---- Workflow progress ---- */
 .rec-progress {
   display: flex;
   flex-wrap: wrap;
@@ -119,26 +206,35 @@
 .rec-progress li {
   flex: 1;
   min-width: 110px;
-  border-top: 3px solid #dce2e9;
+  border-top: 3px solid var(--rec-border-strong);
   padding: 10px 4px;
   font-size: 0.85rem;
+  color: var(--rec-text-3);
 }
 .rec-progress .rec-current {
-  border-color: #a98b4c;
+  border-color: var(--rec-accent);
+  color: var(--rec-text);
   font-weight: 700;
 }
 .rec-progress .rec-done {
-  border-color: #285d51;
+  border-color: var(--bm-color-primary);
+  color: var(--rec-text-2);
 }
+
+/* ---- History ---- */
 .rec-history {
   padding-inline-start: 24px;
 }
 .rec-history li {
   margin: 12px 0;
 }
+.rec-history strong {
+  color: var(--rec-text);
+}
 .rec-history p {
   margin: 4px 0;
 }
+
 @media (max-width: 550px) {
   .rec-list-item {
     align-items: flex-start;
@@ -159,10 +255,11 @@
 }
 .rec-pagination span {
   font-size: 0.9rem;
+  color: var(--rec-text-3);
 }
 .rec-list-item[aria-pressed="true"] {
-  border-color: #a98b4c;
-  background: #f5f0e4;
+  border-color: var(--rec-accent);
+  background: var(--rec-selected);
 }
 .rec-page header > .bm-btn {
   margin-top: 8px;

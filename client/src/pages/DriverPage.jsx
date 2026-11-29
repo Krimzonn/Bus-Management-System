@@ -145,6 +145,33 @@ function DriversShell({ canManage, canLinkAccounts }) {
     setTab("directory");
   }
 
+  // Tabs pattern: Left/Right (with wrap-around), Home and End move between
+  // tabs. Selection follows focus. Only the active tab is in the Tab order.
+  function handleTabKeyDown(event) {
+    const keys = TABS.map((item) => item.key);
+    const index = keys.indexOf(tab);
+    let next;
+    switch (event.key) {
+      case "ArrowRight":
+        next = (index + 1) % keys.length;
+        break;
+      case "ArrowLeft":
+        next = (index - 1 + keys.length) % keys.length;
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = keys.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    setTab(keys[next]);
+    document.getElementById(`dr-tab-${keys[next]}`)?.focus();
+  }
+
   async function handleCreate(input) {
     const driver = await createDriver(input);
     setCreating(false);
@@ -231,7 +258,12 @@ function DriversShell({ canManage, canLinkAccounts }) {
         />
       </ul>
 
-      <div className="dr-tabs" role="tablist" aria-label="Driver sections">
+      <div
+        className="dr-tabs"
+        role="tablist"
+        aria-label="Driver sections"
+        onKeyDown={handleTabKeyDown}
+      >
         {TABS.map((item) => (
           <button
             key={item.key}
@@ -240,6 +272,7 @@ function DriversShell({ canManage, canLinkAccounts }) {
             id={`dr-tab-${item.key}`}
             aria-selected={tab === item.key}
             aria-controls="dr-tabpanel"
+            tabIndex={tab === item.key ? 0 : -1}
             className={`dr-tab${tab === item.key ? " is-active" : ""}`}
             onClick={() => setTab(item.key)}
           >

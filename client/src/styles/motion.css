@@ -1,0 +1,413 @@
+/* =====================================================================
+   PHASE 5.7 — Motion and animation polish (additive, CSS only).
+   Loaded last (main.jsx), after design-system.css, accessibility.css and
+   glass.css, so it can standardise motion without editing feature files.
+
+   Rules followed here:
+   - Durations and easings come from the Phase 5.2 motion tokens in
+     styles/tokens.css (--bm-motion-duration-*, --bm-motion-ease-*). Those
+     tokens collapse to ~0 under prefers-reduced-motion.
+   - Only transform and opacity are animated. No layout properties, no
+     large shadows, and no backdrop-filter values are animated.
+   - Entrance animations use fill-mode "backwards" only, so nothing keeps a
+     transform or opacity after the animation ends. That matters because a
+     transform on an ancestor would become the containing block for the
+     position:fixed dialogs and toasts rendered inside the page roots.
+   - Existing closing animations (.is-closing) are higher specificity than
+     the entrance rules below and are left untouched.
+   - Keyframes are prefixed bm-motion-.
+   ===================================================================== */
+
+:root {
+  --bm-motion-distance-sm: 6px;
+  --bm-motion-distance-md: 8px;
+  --bm-motion-distance-drawer: 24px;
+  --bm-motion-press-scale: 0.985;
+  --bm-motion-icon-press-scale: 0.94;
+  --bm-motion-pulse-duration: 1.6s;
+}
+
+/* ---------------------------------------------------------------------
+   Keyframes
+   --------------------------------------------------------------------- */
+@keyframes bm-motion-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--bm-motion-distance-sm));
+  }
+}
+@keyframes bm-motion-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bm-motion-pop {
+  from {
+    opacity: 0;
+    transform: translateY(var(--bm-motion-distance-md)) scale(0.98);
+  }
+}
+@keyframes bm-motion-sheet {
+  from {
+    opacity: 0.4;
+    transform: translateY(var(--bm-motion-distance-drawer));
+  }
+}
+@keyframes bm-motion-drawer {
+  from {
+    opacity: 0;
+    transform: translateX(var(--bm-motion-distance-drawer));
+  }
+}
+@keyframes bm-motion-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--bm-motion-distance-md));
+  }
+}
+@keyframes bm-motion-row-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bm-motion-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes bm-motion-nav-bar {
+  from {
+    opacity: 0;
+    transform: scaleY(0.4);
+  }
+}
+
+/* ---------------------------------------------------------------------
+   1. Page transitions
+   Each page root is a direct child of .bm-content and remounts when the
+   user navigates, so the animation runs once per navigation and not on
+   ordinary re-renders.
+   --------------------------------------------------------------------- */
+.bm-content > * {
+  animation: bm-motion-page-in var(--bm-motion-duration-standard)
+    var(--bm-motion-ease-enter) backwards;
+}
+
+/* ---------------------------------------------------------------------
+   2. Cards and panels
+   Restrained: a 1px lift on clickable cards (some already had it), and a
+   matching press state. Transitions list only cheap properties.
+   --------------------------------------------------------------------- */
+.mt-page .mt-stat {
+  transition:
+    background-color var(--bm-motion-duration-fast)
+      var(--bm-motion-ease-standard),
+    border-color var(--bm-motion-duration-fast) var(--bm-motion-ease-standard),
+    transform var(--bm-motion-duration-fast) var(--bm-motion-ease-standard);
+}
+.mt-page .mt-stat:hover {
+  transform: translateY(-1px);
+}
+.mt-page .mt-stat:active,
+.sc-stat:active,
+.dr-page .dr-sum:active {
+  transform: translateY(0) scale(0.99);
+}
+
+/* Home module tiles: press feedback and a small arrow nudge. */
+.bm-module.is-live {
+  transition:
+    border-color var(--bm-motion-duration-fast) var(--bm-motion-ease-standard),
+    background-color var(--bm-motion-duration-fast)
+      var(--bm-motion-ease-standard),
+    transform var(--bm-motion-duration-fast) var(--bm-motion-ease-standard);
+}
+.bm-module.is-live:active {
+  transform: scale(0.99);
+}
+.bm-module-go {
+  transition: transform var(--bm-motion-duration-fast)
+    var(--bm-motion-ease-standard);
+}
+.bm-module.is-live:hover .bm-module-go {
+  transform: translateX(2px);
+}
+
+/* ---------------------------------------------------------------------
+   3. Buttons and controls
+   --------------------------------------------------------------------- */
+.bm-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(var(--bm-motion-press-scale));
+}
+/* The Drivers page lifts buttons on hover with a more specific rule, which
+   would otherwise hide the pressed state. */
+:is(.dr-page, .dr-overlay) .bm-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(var(--bm-motion-press-scale));
+}
+
+/* Icon-only buttons (every module's *-icon-btn, shell toggles). */
+.bm-app :is([class*="-icon-btn"], .bm-shell-toggle, .bm-sidebar-close) {
+  transition:
+    background-color var(--bm-motion-duration-fast)
+      var(--bm-motion-ease-standard),
+    border-color var(--bm-motion-duration-fast) var(--bm-motion-ease-standard),
+    color var(--bm-motion-duration-fast) var(--bm-motion-ease-standard),
+    transform var(--bm-motion-duration-fast) var(--bm-motion-ease-standard);
+}
+.bm-app
+  :is([class*="-icon-btn"], .bm-shell-toggle, .bm-sidebar-close):active:not(
+    :disabled
+  ) {
+  transform: scale(var(--bm-motion-icon-press-scale));
+}
+
+/* ---------------------------------------------------------------------
+   4. Dialogs and drawers
+   One entrance language everywhere: scrim fades, centred dialogs rise and
+   settle, drawers slide in a short distance, bottom sheets slide up.
+   --------------------------------------------------------------------- */
+:is(
+  .bus-overlay,
+  .rt-overlay,
+  .mt-overlay,
+  .fu-overlay,
+  .dr-overlay,
+  .sc-overlay,
+  .al-overlay
+) {
+  animation: bm-motion-fade var(--bm-motion-duration-standard)
+    var(--bm-motion-ease-enter) backwards;
+}
+
+:is(
+  .bus-dialog-modal,
+  .bus-dialog-confirm,
+  .rt-dialog-modal,
+  .rt-dialog-confirm,
+  .mt-dialog-modal,
+  .mt-dialog-confirm,
+  .fu-dialog-modal,
+  .fu-dialog-confirm,
+  .dr-dialog-modal,
+  .dr-dialog-confirm,
+  .sc-dialog-modal,
+  .sc-dialog-confirm
+) {
+  animation: bm-motion-pop var(--bm-motion-duration-panel)
+    var(--bm-motion-ease-enter) backwards;
+}
+
+:is(
+  .bus-dialog-drawer,
+  .rt-dialog-drawer,
+  .mt-dialog-drawer,
+  .fu-dialog-drawer,
+  .dr-dialog-drawer,
+  .sc-dialog-drawer,
+  .al-drawer
+) {
+  animation: bm-motion-drawer var(--bm-motion-duration-panel)
+    var(--bm-motion-ease-enter) backwards;
+}
+
+/* Small screens: centred dialogs become bottom sheets, so they slide up. */
+@media (max-width: 600px) {
+  :is(
+    .bus-dialog-modal,
+    .bus-dialog-confirm,
+    .rt-dialog-modal,
+    .rt-dialog-confirm,
+    .mt-dialog-modal,
+    .mt-dialog-confirm,
+    .fu-dialog-modal,
+    .fu-dialog-confirm,
+    .dr-dialog-modal,
+    .dr-dialog-confirm,
+    .sc-dialog-modal,
+    .sc-dialog-confirm
+  ) {
+    animation: bm-motion-sheet var(--bm-motion-duration-panel)
+      var(--bm-motion-ease-enter) backwards;
+  }
+}
+/* Scheduling switches to bottom sheets at 760px. */
+@media (max-width: 760px) {
+  :is(.sc-dialog-modal, .sc-dialog-confirm) {
+    animation: bm-motion-sheet var(--bm-motion-duration-panel)
+      var(--bm-motion-ease-enter) backwards;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   5. Notifications and toasts
+   Toasts enter with a short rise and fade. (They unmount immediately when
+   dismissed or timed out, so there is no exit animation without JS.)
+   The bell and the panel's icon buttons get the same press feedback.
+   --------------------------------------------------------------------- */
+:is(.bus-toast, .rt-toast, .mt-toast, .fu-toast, .dr-toast, .rpt-toast) {
+  animation: bm-motion-toast-in var(--bm-motion-duration-standard)
+    var(--bm-motion-ease-enter) backwards;
+}
+
+.ntf-bell,
+.ntf-icon-btn {
+  transition:
+    background-color var(--bm-motion-duration-fast)
+      var(--bm-motion-ease-standard),
+    border-color var(--bm-motion-duration-fast) var(--bm-motion-ease-standard),
+    color var(--bm-motion-duration-fast) var(--bm-motion-ease-standard),
+    transform var(--bm-motion-duration-fast) var(--bm-motion-ease-standard);
+}
+.ntf-bell:active,
+.ntf-icon-btn:active:not(:disabled) {
+  transform: scale(var(--bm-motion-icon-press-scale));
+}
+
+/* ---------------------------------------------------------------------
+   6. Loading states
+   One calm opacity pulse for every skeleton, replacing the background-
+   position shimmer. Skeletons stay low-contrast and never move.
+   --------------------------------------------------------------------- */
+:is(
+  .bm-skel,
+  .bus-skel,
+  .rt-skel,
+  .mt-skel,
+  .fu-skel,
+  .dr-skel,
+  .rpt-skel,
+  .al-skel,
+  .ntf-skel
+) {
+  animation: bm-motion-pulse var(--bm-motion-pulse-duration) ease-in-out
+    infinite;
+}
+:is(.sc-skeleton, .bm-skeleton) {
+  background: var(--bm-color-surface-raised);
+  animation: bm-motion-pulse var(--bm-motion-pulse-duration) ease-in-out
+    infinite;
+}
+
+/* Loaded rows and list items fade in (opacity only). Rows that keep their
+   key across a refresh are not remounted, so they do not re-animate. */
+:is(
+    .bus-page .bus-table,
+    .mt-page .mt-table,
+    .fu-page .fu-table,
+    .rpt-page .rpt-table,
+    .al .al-table,
+    .sc-table
+  )
+  tbody
+  tr,
+.rt-list > li,
+.dr-list > li {
+  animation: bm-motion-row-in var(--bm-motion-duration-standard)
+    var(--bm-motion-ease-enter) backwards;
+}
+
+/* ---------------------------------------------------------------------
+   7. Micro-interactions
+   Tabs animate colour and underline; the active navigation bar grows in.
+   --------------------------------------------------------------------- */
+.mt-page .mt-tab,
+.rpt-page .rpt-tab,
+.dr-page .dr-tab {
+  transition:
+    color var(--bm-motion-duration-fast) var(--bm-motion-ease-standard),
+    background-color var(--bm-motion-duration-fast)
+      var(--bm-motion-ease-standard),
+    border-bottom-color var(--bm-motion-duration-fast)
+      var(--bm-motion-ease-standard);
+}
+
+.bm-nav-item.is-active::before {
+  animation: bm-motion-nav-bar var(--bm-motion-duration-standard)
+    var(--bm-motion-ease-enter) backwards;
+}
+
+/* ---------------------------------------------------------------------
+   Reduced motion
+   The motion tokens already collapse to ~0 and index.css shortens every
+   animation. This block removes the entrances and press transforms
+   outright, so nothing moves.
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .bm-content > *,
+  :is(
+    .bus-overlay,
+    .rt-overlay,
+    .mt-overlay,
+    .fu-overlay,
+    .dr-overlay,
+    .sc-overlay,
+    .al-overlay
+  ),
+  :is(
+    .bus-dialog-modal,
+    .bus-dialog-confirm,
+    .rt-dialog-modal,
+    .rt-dialog-confirm,
+    .mt-dialog-modal,
+    .mt-dialog-confirm,
+    .fu-dialog-modal,
+    .fu-dialog-confirm,
+    .dr-dialog-modal,
+    .dr-dialog-confirm,
+    .sc-dialog-modal,
+    .sc-dialog-confirm,
+    .bus-dialog-drawer,
+    .rt-dialog-drawer,
+    .mt-dialog-drawer,
+    .fu-dialog-drawer,
+    .dr-dialog-drawer,
+    .sc-dialog-drawer,
+    .al-drawer
+  ),
+  :is(.bus-toast, .rt-toast, .mt-toast, .fu-toast, .dr-toast, .rpt-toast),
+  :is(
+    .bm-skel,
+    .bus-skel,
+    .rt-skel,
+    .mt-skel,
+    .fu-skel,
+    .dr-skel,
+    .rpt-skel,
+    .al-skel,
+    .ntf-skel,
+    .sc-skeleton,
+    .bm-skeleton
+  ),
+  :is(
+      .bus-page .bus-table,
+      .mt-page .mt-table,
+      .fu-page .fu-table,
+      .rpt-page .rpt-table,
+      .al .al-table,
+      .sc-table
+    )
+    tbody
+    tr,
+  .rt-list > li,
+  .dr-list > li,
+  .bm-nav-item.is-active::before {
+    animation: none !important;
+  }
+
+  .bm-btn:active:not(:disabled),
+  :is(.dr-page, .dr-overlay) .bm-btn:active:not(:disabled),
+  .bm-app
+    :is([class*="-icon-btn"], .bm-shell-toggle, .bm-sidebar-close):active:not(
+      :disabled
+    ),
+  .ntf-bell:active,
+  .ntf-icon-btn:active:not(:disabled),
+  .mt-page .mt-stat:hover,
+  .mt-page .mt-stat:active,
+  .sc-stat:active,
+  .dr-page .dr-sum:active,
+  .bm-module.is-live:active,
+  .bm-module.is-live:hover .bm-module-go {
+    transform: none !important;
+  }
+}

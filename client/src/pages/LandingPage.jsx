@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import BrandLogo from "../components/BrandLogo.jsx";
 import Icon from "../components/Icon.jsx";
+import { navigate } from "../utils/navigation.js";
 import "../landing.css";
 
 // Drop a real photograph at client/public/images/hero-coach.jpg.
@@ -14,7 +16,7 @@ const NAV = [
 
 const ASSURANCES = [
   "Role-based access",
-  "Complete audit trail",
+  "Audit trail",
   "Desktop, tablet and mobile",
 ];
 
@@ -74,10 +76,31 @@ function prefersReducedMotion() {
 }
 
 function scrollToSection(id) {
-  document.getElementById(id)?.scrollIntoView({
+  const target = document.getElementById(id);
+  if (!target) return;
+  target.scrollIntoView({
     behavior: prefersReducedMotion() ? "auto" : "smooth",
     block: "start",
   });
+  // Move keyboard / screen-reader focus to the section that was scrolled to.
+  target.focus({ preventScroll: true });
+}
+
+// Keeps normal browser behaviour (new tab, copy link, middle click) for
+// modified clicks; a plain left click is handled in-app without a reload.
+function handleClientNav(event, go) {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return;
+  }
+  event.preventDefault();
+  go();
 }
 
 // Adds "is-in" to every [data-reveal] element as it scrolls into view.
@@ -109,6 +132,7 @@ function useReveal(rootRef) {
 }
 
 // Placeholder shown until a real photograph is available.
+// Colors come from classes in landing.css (design tokens).
 function CoachArt() {
   return (
     <svg
@@ -118,134 +142,81 @@ function CoachArt() {
       role="img"
       aria-label={HERO_ALT}
     >
-      <rect width="800" height="640" fill="#0b1b3a" />
+      <rect className="lp-art-bg" width="800" height="640" />
       {[80, 160, 240, 320, 400, 480, 560, 640].map((y) => (
-        <line
-          key={y}
-          x1="0"
-          y1={y}
-          x2="800"
-          y2={y}
-          stroke="#ffffff"
-          strokeOpacity="0.04"
-        />
+        <line key={y} className="lp-art-grid" x1="0" y1={y} x2="800" y2={y} />
       ))}
       {[100, 200, 300, 400, 500, 600, 700].map((x) => (
-        <line
-          key={x}
-          x1={x}
-          y1="0"
-          x2={x}
-          y2="640"
-          stroke="#ffffff"
-          strokeOpacity="0.04"
-        />
+        <line key={x} className="lp-art-grid" x1={x} y1="0" x2={x} y2="640" />
       ))}
-      <line
-        x1="0"
-        y1="470"
-        x2="800"
-        y2="470"
-        stroke="#27407a"
-        strokeWidth="2"
+      <line className="lp-art-road" x1="0" y1="470" x2="800" y2="470" />
+      <line className="lp-art-dash" x1="40" y1="520" x2="200" y2="520" />
+      <line className="lp-art-dash" x1="300" y1="520" x2="460" y2="520" />
+      <line className="lp-art-dash" x1="560" y1="520" x2="720" y2="520" />
+      <ellipse className="lp-art-shadow" cx="400" cy="478" rx="320" ry="12" />
+      <rect
+        className="lp-art-body"
+        x="80"
+        y="250"
+        width="640"
+        height="210"
+        rx="28"
       />
-      <line
-        x1="40"
-        y1="520"
-        x2="200"
-        y2="520"
-        stroke="#27407a"
-        strokeWidth="4"
-        strokeLinecap="round"
+      <rect
+        className="lp-art-roof"
+        x="80"
+        y="250"
+        width="640"
+        height="20"
+        rx="10"
       />
-      <line
-        x1="300"
-        y1="520"
-        x2="460"
-        y2="520"
-        stroke="#27407a"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <line
-        x1="560"
-        y1="520"
-        x2="720"
-        y2="520"
-        stroke="#27407a"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <ellipse cx="400" cy="478" rx="320" ry="12" fill="#000" opacity="0.25" />
-      <rect x="80" y="250" width="640" height="210" rx="28" fill="#f2f4f8" />
-      <rect x="80" y="250" width="640" height="20" rx="10" fill="#dfe4ee" />
       {[120, 214, 308, 402, 496].map((x) => (
         <rect
           key={x}
+          className="lp-art-window"
           x={x}
           y="288"
           width="80"
           height="66"
           rx="9"
-          fill="#1a2f5e"
         />
       ))}
-      <path d="M598 288h72a14 14 0 0 1 14 14v52h-86z" fill="#1a2f5e" />
-      <rect x="80" y="372" width="640" height="9" fill="#c9a24d" />
-      <rect x="80" y="396" width="640" height="64" rx="0" fill="#e4e8f0" />
-      <rect x="690" y="404" width="22" height="14" rx="5" fill="#fff6d6" />
-      <circle cx="220" cy="462" r="42" fill="#08142c" />
-      <circle cx="220" cy="462" r="18" fill="#8aa0c4" />
-      <circle cx="560" cy="462" r="42" fill="#08142c" />
-      <circle cx="560" cy="462" r="18" fill="#8aa0c4" />
+      <path
+        className="lp-art-window"
+        d="M598 288h72a14 14 0 0 1 14 14v52h-86z"
+      />
+      <rect className="lp-art-stripe" x="80" y="372" width="640" height="9" />
+      <rect className="lp-art-lower" x="80" y="396" width="640" height="64" />
+      <rect
+        className="lp-art-light"
+        x="690"
+        y="404"
+        width="22"
+        height="14"
+        rx="5"
+      />
+      <circle className="lp-art-wheel" cx="220" cy="462" r="42" />
+      <circle className="lp-art-hub" cx="220" cy="462" r="18" />
+      <circle className="lp-art-wheel" cx="560" cy="462" r="42" />
+      <circle className="lp-art-hub" cx="560" cy="462" r="18" />
     </svg>
-  );
-}
-
-function Brand() {
-  return (
-    <a
-      className="lp-brand"
-      href="/"
-      onClick={(event) => {
-        event.preventDefault();
-        window.scrollTo({
-          top: 0,
-          behavior: prefersReducedMotion() ? "auto" : "smooth",
-        });
-      }}
-      aria-label="Al-Madani Travellers, back to top"
-    >
-      <span className="lp-brand-mark">
-        <Icon name="bus" size={20} />
-      </span>
-      <span className="lp-brand-text">
-        <span className="lp-brand-name">Al-Madani Travellers</span>
-        <span className="lp-brand-sub">Transport management</span>
-      </span>
-    </a>
   );
 }
 
 export default function LandingPage({ onAccessPortal }) {
   const rootRef = useRef(null);
+  const mainRef = useRef(null);
   const [imageFailed, setImageFailed] = useState(false);
   useReveal(rootRef);
 
-  // Keeps normal browser behaviour (new tab, copy link) for modified clicks.
   function handlePortalClick(event) {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
-    }
-    event.preventDefault();
-    onAccessPortal();
+    handleClientNav(event, onAccessPortal);
+  }
+
+  // Uses the app's existing path navigation; "/register" is already handled
+  // by App.jsx for signed-out visitors.
+  function handleRegisterClick(event) {
+    handleClientNav(event, () => navigate("/register"));
   }
 
   function handleSectionClick(event, id) {
@@ -253,11 +224,39 @@ export default function LandingPage({ onAccessPortal }) {
     scrollToSection(id);
   }
 
+  function handleSkip(event) {
+    event.preventDefault();
+    const main = mainRef.current;
+    if (!main) return;
+    main.focus({ preventScroll: true });
+    main.scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+      block: "start",
+    });
+  }
+
   return (
     <div className="lp" ref={rootRef}>
+      <a className="lp-skip" href="#lp-main" onClick={handleSkip}>
+        Skip to main content
+      </a>
+
       <header className="lp-header">
         <div className="lp-header-in">
-          <Brand />
+          <a
+            className="lp-brand"
+            href="/"
+            onClick={(event) => {
+              event.preventDefault();
+              window.scrollTo({
+                top: 0,
+                behavior: prefersReducedMotion() ? "auto" : "smooth",
+              });
+            }}
+            aria-label="Al-Madani Travellers, back to top"
+          >
+            <BrandLogo prefix="lp" />
+          </a>
           <nav className="lp-nav" aria-label="Page sections">
             {NAV.map((item) => (
               <a
@@ -270,7 +269,7 @@ export default function LandingPage({ onAccessPortal }) {
             ))}
           </nav>
           <a
-            className="lp-btn lp-btn-primary lp-btn-sm"
+            className="bm-btn bm-btn-primary lp-header-cta"
             href="/login"
             onClick={handlePortalClick}
           >
@@ -279,7 +278,7 @@ export default function LandingPage({ onAccessPortal }) {
         </div>
       </header>
 
-      <main>
+      <main id="lp-main" tabIndex={-1} ref={mainRef}>
         {/* Hero */}
         <section className="lp-hero" aria-labelledby="lp-hero-title">
           <div className="lp-hero-copy">
@@ -296,28 +295,42 @@ export default function LandingPage({ onAccessPortal }) {
                 <span className="lp-title-accent">Smoother Journeys.</span>
               </h1>
               <p className="lp-lead lp-rise" style={{ "--d": "0.28s" }}>
-                Al-Madani Travellers brings vehicles, routes, schedules, drivers
-                and the passengers they serve into one secure platform, so every
-                journey is planned with clarity and run with confidence.
+                Al-Madani Travellers brings vehicles, routes, schedules and
+                drivers into one secure platform, so every journey is planned
+                with clarity and run with confidence.
               </p>
               <div className="lp-actions lp-rise" style={{ "--d": "0.4s" }}>
                 <a
-                  className="lp-btn lp-btn-primary"
-                  href="#services"
-                  onClick={(event) => handleSectionClick(event, "services")}
-                >
-                  Explore Our Services
-                  <Icon name="arrowRight" size={16} />
-                </a>
-                <a
-                  className="lp-btn lp-btn-outline"
+                  className="bm-btn bm-btn-primary lp-btn-lg"
                   href="/login"
                   onClick={handlePortalClick}
                 >
                   Access Portal
+                  <Icon name="arrowRight" size={16} />
+                </a>
+                <a
+                  className="bm-btn lp-btn-lg"
+                  href="/register"
+                  onClick={handleRegisterClick}
+                >
+                  Register as an applicant
                 </a>
               </div>
-              <ul className="lp-assure lp-rise" style={{ "--d": "0.52s" }}>
+              <p className="lp-more lp-rise" style={{ "--d": "0.46s" }}>
+                <a
+                  className="lp-textlink"
+                  href="#services"
+                  onClick={(event) => handleSectionClick(event, "services")}
+                >
+                  Explore our services
+                  <Icon name="arrowRight" size={14} />
+                </a>
+              </p>
+              <ul
+                className="lp-assure lp-rise"
+                role="list"
+                style={{ "--d": "0.52s" }}
+              >
                 {ASSURANCES.map((item) => (
                   <li key={item}>
                     <Icon name="check" size={16} />
@@ -350,7 +363,7 @@ export default function LandingPage({ onAccessPortal }) {
               </span>
               <span className="lp-badge-text">
                 <strong>Secure by design</strong>
-                <span>Role-based access and a full audit trail.</span>
+                <span>Role-based access and an audit trail.</span>
               </span>
             </div>
           </div>
@@ -358,8 +371,9 @@ export default function LandingPage({ onAccessPortal }) {
 
         {/* Services */}
         <section
-          className="lp-section lp-section-bg"
+          className="lp-section lp-section-alt"
           id="services"
+          tabIndex={-1}
           aria-labelledby="lp-services-title"
         >
           <div className="lp-wrap">
@@ -374,7 +388,7 @@ export default function LandingPage({ onAccessPortal }) {
                 consistent.
               </p>
             </div>
-            <ul className="lp-grid">
+            <ul className="lp-grid" role="list">
               {SERVICES.map((service, index) => (
                 <li
                   key={service.title}
@@ -398,6 +412,7 @@ export default function LandingPage({ onAccessPortal }) {
         <section
           className="lp-section"
           id="platform"
+          tabIndex={-1}
           aria-labelledby="lp-platform-title"
         >
           <div className="lp-wrap">
@@ -412,7 +427,7 @@ export default function LandingPage({ onAccessPortal }) {
                 an afterthought.
               </p>
             </div>
-            <ol className="lp-principles">
+            <ol className="lp-principles" role="list">
               {PRINCIPLES.map((item, index) => (
                 <li
                   key={item.title}
@@ -431,25 +446,34 @@ export default function LandingPage({ onAccessPortal }) {
         </section>
 
         {/* Closing call to action */}
-        <section className="lp-cta lp-dark" aria-labelledby="lp-cta-title">
+        <section className="lp-cta" aria-labelledby="lp-cta-title">
           <div className="lp-wrap lp-cta-in" data-reveal>
             <div>
-              <p className="lp-eyebrow lp-eyebrow-gold">Team portal</p>
-              <h2 className="lp-h2 lp-h2-light" id="lp-cta-title">
+              <p className="lp-eyebrow">Team portal</p>
+              <h2 className="lp-h2" id="lp-cta-title">
                 Sign in to your Al-Madani Travellers portal.
               </h2>
-              <p className="lp-sub lp-sub-light">
+              <p className="lp-sub">
                 Internal accounts are created and managed by your administrator.
               </p>
             </div>
-            <a
-              className="lp-btn lp-btn-gold"
-              href="/login"
-              onClick={handlePortalClick}
-            >
-              Access Portal
-              <Icon name="arrowRight" size={16} />
-            </a>
+            <div className="lp-cta-actions">
+              <a
+                className="bm-btn bm-btn-primary lp-btn-lg"
+                href="/login"
+                onClick={handlePortalClick}
+              >
+                Access Portal
+                <Icon name="arrowRight" size={16} />
+              </a>
+              <a
+                className="bm-btn lp-btn-lg"
+                href="/register"
+                onClick={handleRegisterClick}
+              >
+                Register as an applicant
+              </a>
+            </div>
           </div>
         </section>
       </main>
@@ -460,7 +484,7 @@ export default function LandingPage({ onAccessPortal }) {
             © {new Date().getFullYear()} Al-Madani Travellers. All rights
             reserved.
           </p>
-          <p>Transport management platform</p>
+          <p>Bus Management System</p>
         </div>
       </footer>
     </div>
