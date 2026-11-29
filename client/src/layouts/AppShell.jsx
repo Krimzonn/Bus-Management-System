@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import Icon from "../components/Icon.jsx";
+import NotificationBell from "../features/notifications/NotificationBell.jsx";
 import { roleLabel } from "../services/api.js";
+import { CAPABILITIES, can } from "../utils/permissions.js";
 
 // Sidebar + top bar. Which nav items exist is decided by the caller (App.jsx),
 // which uses the same admin check as before. This component only renders them.
+// The notification bell is a UI hint (shown for roles that may view their own
+// notifications); the backend checks every request.
 export default function AppShell({
   user,
   navItems,
@@ -26,6 +30,7 @@ export default function AppShell({
 
   const current = navItems.find((item) => item.key === page);
   const initial = (user.email || "?").charAt(0).toUpperCase();
+  const showNotifications = can(user, CAPABILITIES.VIEW_OWN_NOTIFICATIONS);
 
   function go(key) {
     setOpen(false);
@@ -121,6 +126,7 @@ export default function AppShell({
             <Icon name="menu" />
           </button>
           <p className="bm-topbar-title">{current?.label ?? "Home"}</p>
+          {showNotifications && <NotificationBell />}
           <span className="bm-role-chip">{roleLabel(user.role)}</span>
         </header>
 

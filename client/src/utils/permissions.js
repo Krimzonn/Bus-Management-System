@@ -4,8 +4,8 @@
 // /auth/me currently returns only { id, email, role } (no capabilities), so
 // these lists mirror the approved baselines in migrations 007_fleet_buses.sql,
 // 008_routes.sql, 009_drivers.sql, 012_scheduling.sql, 013_recruitment.sql,
-// 014_fleet_maintenance.sql and 015_fuel.sql. Replace this with real
-// capabilities once the API exposes them.
+// 014_fleet_maintenance.sql, 015_fuel.sql and 016_notifications.sql. Replace
+// this with real capabilities once the API exposes them.
 
 export const CAPABILITIES = Object.freeze({
   APPLY_RECRUITMENT: "apply-recruitment",
@@ -27,6 +27,8 @@ export const CAPABILITIES = Object.freeze({
   VIEW_FUEL: "view-fuel",
   MANAGE_FUEL: "manage-fuel",
   ARCHIVE_FUEL: "archive-fuel",
+  VIEW_OWN_NOTIFICATIONS: "view-own-notifications",
+  UPDATE_OWN_NOTIFICATIONS: "update-own-notifications",
 });
 
 const MANAGER_CAPABILITIES = [
@@ -51,6 +53,13 @@ const MAINTENANCE_CAPABILITIES = [
 // only Admin archives.
 const FUEL_CAPABILITIES = [CAPABILITIES.VIEW_FUEL, CAPABILITIES.MANAGE_FUEL];
 
+// Migration 016: every role except passenger sees and updates only its own
+// notifications.
+const NOTIFICATION_CAPABILITIES = [
+  CAPABILITIES.VIEW_OWN_NOTIFICATIONS,
+  CAPABILITIES.UPDATE_OWN_NOTIFICATIONS,
+];
+
 const ROLE_CAPABILITIES = Object.freeze({
   admin: [
     ...MANAGER_CAPABILITIES,
@@ -60,14 +69,16 @@ const ROLE_CAPABILITIES = Object.freeze({
     CAPABILITIES.ARCHIVE_FUEL,
     CAPABILITIES.VIEW_RECRUITMENT,
     CAPABILITIES.MANAGE_RECRUITMENT,
+    ...NOTIFICATION_CAPABILITIES,
   ],
   transportation_manager: [
     ...MANAGER_CAPABILITIES,
     ...MAINTENANCE_CAPABILITIES,
     ...FUEL_CAPABILITIES,
     CAPABILITIES.VIEW_RECRUITMENT,
+    ...NOTIFICATION_CAPABILITIES,
   ],
-  applicant: [CAPABILITIES.APPLY_RECRUITMENT],
+  applicant: [CAPABILITIES.APPLY_RECRUITMENT, ...NOTIFICATION_CAPABILITIES],
   administrative_staff: [
     CAPABILITIES.VIEW_BUSES,
     CAPABILITIES.VIEW_ROUTES,
@@ -75,8 +86,13 @@ const ROLE_CAPABILITIES = Object.freeze({
     CAPABILITIES.VIEW_SCHEDULES,
     ...MAINTENANCE_CAPABILITIES,
     ...FUEL_CAPABILITIES,
+    ...NOTIFICATION_CAPABILITIES,
   ],
-  driver: [CAPABILITIES.VIEW_OWN_TRIPS, CAPABILITIES.OPERATE_OWN_TRIPS],
+  driver: [
+    CAPABILITIES.VIEW_OWN_TRIPS,
+    CAPABILITIES.OPERATE_OWN_TRIPS,
+    ...NOTIFICATION_CAPABILITIES,
+  ],
 });
 
 export function can(user, capability) {
