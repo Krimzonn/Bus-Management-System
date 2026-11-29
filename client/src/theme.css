@@ -1,15 +1,21 @@
-/* Transport theme: auth pages, Home dashboard and the legacy light content
-   theme. Everything is prefixed bm- so existing pages are not affected.
-   The application shell (sidebar, topbar, drawer, content offset) now lives in
-   layouts/appShell.css.
+/* =====================================================================
+   Application theme: global canvas, shared control structure, Home
+   dashboard and Accounts page.
 
-   Phase 4.1: the Home dashboard (.bm-home) and the Accounts page (.accounts)
-   are restyled as dark panels using the Phase 1 tokens. They re-declare the
-   legacy variables locally, so the legacy light .bm-main canvas below is left
-   untouched for the modules that have not been migrated yet.
-
-   Phase 4.1 refinement: the Home page now turns its own canvas Obsidian
-   (.bm-main:has(.bm-home)) and uses restrained glass surfaces. */
+   Phase 5.3.6 + 5.3.7: the application is dark everywhere.
+   - .bm-main (the content column owned by layouts/AppShell.jsx) is now the
+     approved dark canvas for every page. The old light canvas, the legacy
+     variable re-declarations (--text, --text-h, --bg, --border, ...) and the
+     purple (#7c3aed) focus and primary colours are gone.
+   - Colours come from styles/tokens.css. Shared control colours (buttons,
+     inputs, alerts, focus) are owned by styles/design-system.css, which loads
+     after this file. This file only keeps the STRUCTURE (size, padding,
+     layout) those primitives still rely on.
+   - The Home dashboard keeps its existing glass surfaces (Phase 4.1).
+     Glassmorphism for other modules belongs to Phase 5.6 and is not added.
+   - The application shell (sidebar, topbar, drawer) lives in
+     layouts/appShell.css.
+   ===================================================================== */
 
 html,
 body,
@@ -36,11 +42,19 @@ body {
 .bm-icon {
   flex: none;
 }
-.bm-muted {
-  color: #667085;
+
+/* ---- Canvas ----
+   Every page renders inside .bm-main, so this one rule gives the whole
+   application the Obsidian background with the faint green / gold ambient
+   glows. Module stylesheets still contain identical
+   .bm-main:has(.xx-page) blocks; they are now redundant but harmless. */
+.bm-main {
+  color: var(--bm-color-text-secondary);
+  background: var(--bm-ambient-canvas);
+  color-scheme: dark;
 }
 
-/* ---- Tones (Phase 4.1: mapped to the semantic tone tokens) ----
+/* ---- Tones (semantic tone tokens) ----
    Used by the Home stat cards. violet -> accent (gold), blue -> info. */
 .bm-tone-green {
   --t-bg: var(--bm-tone-success-bg);
@@ -73,70 +87,24 @@ body {
   --t-bd: var(--bm-tone-neutral-bd);
 }
 
-/* ---- Shared controls ---- */
+/* ---- Shared controls: structure only ----
+   Colours, borders, radius, hover, active, disabled and focus states for
+   .bm-btn, .bm-input and .bm-label come from styles/design-system.css. */
 .bm-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   height: 40px;
   padding: 0 16px;
   font: inherit;
   font-size: 14px;
-  font-weight: 500;
-  color: #101828;
-  background: #fff;
-  border: 1px solid #d5d9e0;
-  border-radius: 8px;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
   cursor: pointer;
   white-space: nowrap;
-  transition:
-    background-color 0.15s,
-    border-color 0.15s;
-}
-.bm-btn:hover:not(:disabled) {
-  background: #f9fafb;
-  border-color: #c4cad4;
-}
-.bm-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-.bm-btn:focus-visible,
-.bm-password-toggle:focus-visible,
-.bm-module:focus-visible,
-.bm-link:focus-visible {
-  outline: 2px solid #7c3aed;
-  outline-offset: 2px;
-}
-.bm-btn-primary {
-  color: #fff;
-  background: #7c3aed;
-  border-color: #7c3aed;
-}
-.bm-btn-primary:hover:not(:disabled) {
-  background: #6d28d9;
-  border-color: #6d28d9;
-}
-.bm-btn-light {
-  color: #0b1b3a;
-  background: #fff;
-  border-color: #fff;
-}
-.bm-btn-light:hover:not(:disabled) {
-  background: #eef3ff;
-  border-color: #eef3ff;
 }
 .bm-btn-sm {
   height: 32px;
   padding: 0 12px;
   font-size: 13px;
-}
-.bm-btn-block {
-  width: 100%;
-  height: 44px;
-  margin-top: 4px;
 }
 .bm-spin {
   animation: bm-spin 0.9s linear infinite;
@@ -147,108 +115,17 @@ body {
   }
 }
 
-.bm-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
 .bm-label {
-  font-size: 14px;
-  font-weight: 500;
-  color: #344054;
   margin: 0;
 }
 .bm-input {
-  width: 100%;
   height: 44px;
   padding: 0 12px;
   font: inherit;
   font-size: 16px;
-  color: #101828;
-  background: #fff;
-  border: 1px solid #d5d9e0;
-  border-radius: 8px;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
-}
-.bm-input:focus-visible {
-  outline: none;
-  border-color: #7c3aed;
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.16);
-}
-.bm-input:disabled {
-  opacity: 0.6;
-}
-.bm-password {
-  position: relative;
-}
-.bm-password .bm-input {
-  padding-right: 44px;
-}
-.bm-password-toggle {
-  position: absolute;
-  top: 50%;
-  right: 6px;
-  transform: translateY(-50%);
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  color: #667085;
-  background: transparent;
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.bm-password-toggle:hover:not(:disabled) {
-  color: #101828;
-  background: #eef0f3;
-  border: 0;
 }
 
-.bm-alert {
-  padding: 10px 12px;
-  font-size: 14px;
-  line-height: 1.45;
-  border: 1px solid;
-  border-radius: 8px;
-}
-.bm-alert-error {
-  color: #b42318;
-  background: #fef3f2;
-  border-color: #fecdca;
-}
-.bm-alert-info {
-  color: #1d2939;
-  background: #f4f3ff;
-  border-color: #d9d6fe;
-}
-
-/* ---- Auth layout ---- */
-.bm-auth {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  min-height: 100svh;
-  text-align: left;
-  color-scheme: light;
-}
-.bm-auth-brand {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-  padding: 44px 48px;
-  color: #c7d3ea;
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 40px
-      40px,
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0
-      0 / 40px 40px,
-    linear-gradient(160deg, #11295a 0%, #0b1b3a 55%, #08142c 100%);
-}
+/* ---- Logo (used by the sidebar in layouts/AppShell.jsx) ---- */
 .bm-logo {
   display: flex;
   align-items: center;
@@ -261,108 +138,27 @@ body {
   flex: none;
   width: 36px;
   height: 36px;
-  color: #0b1b3a;
-  background: #f6b73c;
+  color: var(--bm-color-text-on-primary);
+  background: var(--bm-color-primary);
   border-radius: 10px;
 }
 .bm-logo-name {
   font-size: 16px;
   font-weight: 600;
-  color: #fff;
   letter-spacing: -0.01em;
-}
-.bm-brand-copy {
-  max-width: 460px;
-}
-.bm-brand-headline {
-  margin: 0;
-  font-size: 34px;
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  color: #fff;
-}
-.bm-brand-text {
-  margin: 12px 0 0;
-  font-size: 16px;
-  line-height: 1.55;
-  color: #a9b9d8;
-}
-.bm-bus {
-  width: 100%;
-  max-width: 520px;
-  height: auto;
-  margin-block: auto;
-}
-.bm-brand-points {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 14px;
-}
-.bm-brand-points li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.bm-brand-points .bm-icon {
-  color: #f6b73c;
+  color: var(--bm-color-text);
 }
 
-.bm-auth-panel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 32px 24px;
-  background: #f6f7f9;
-}
-.bm-auth-card {
-  width: 100%;
-  max-width: 420px;
-  padding: 32px;
-  color: #475467;
-  background: #fff;
-  border: 1px solid #e6e8ec;
-  border-radius: 16px;
-  box-shadow: 0 8px 24px -12px rgba(16, 24, 40, 0.18);
-}
-.bm-auth-title {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: #101828;
-}
-.bm-auth-sub {
-  margin: 4px 0 20px;
-  font-size: 14px;
-  color: #667085;
-}
-.bm-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.bm-auth-foot {
-  margin: 0;
-  font-size: 13px;
-  color: #667085;
-  text-align: center;
-}
-
+/* ---- Full-page centred states (session check, startup error in App.jsx) ---- */
 .bm-center {
   flex: 1;
   display: grid;
   place-items: center;
   padding: 16px;
   min-height: 100svh;
-  background: #f6f7f9;
-  color-scheme: light;
+  color: var(--bm-color-text-secondary);
+  background: var(--bm-color-bg);
+  color-scheme: dark;
 }
 .bm-center-card {
   display: flex;
@@ -371,62 +167,30 @@ body {
   width: 100%;
   max-width: 400px;
   padding: 28px;
-  background: #fff;
-  border: 1px solid #e6e8ec;
+  color: var(--bm-color-text-secondary);
+  background: var(--bm-color-surface);
+  border: 1px solid var(--bm-color-border);
   border-radius: 14px;
 }
-
-/* ---- Content theme ----
-   The variables below re-theme the existing module pages (which read the global
-   colour variables) so they stay light inside the application shell. Layout of
-   this element (flex column, offset, min-height) lives in layouts/appShell.css.
-   LEGACY: intentionally unchanged. It is removed in the final Phase 4
-   subphase, after every module has been migrated. */
-.bm-main {
-  --text: #475467;
-  --text-h: #101828;
-  --bg: #fff;
-  --border: #e6e8ec;
-  --code-bg: #f2f4f7;
-  --accent: #7c3aed;
-  --accent-bg: rgba(124, 58, 237, 0.08);
-  --accent-border: rgba(124, 58, 237, 0.4);
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
-  color: #475467;
-  background: #f6f7f9;
-  color-scheme: light;
+.bm-auth-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--bm-color-text);
 }
 
 /* =====================================================================
-   Phase 4.1 — Dark islands (Home dashboard and Accounts)
-   Both containers re-declare the legacy variables with dark values, so
-   global headings (which read --text-h) and any legacy-variable consumer
-   inside them stay readable, while the rest of .bm-main remains light.
+   Home dashboard
+   The page sits directly on the dark .bm-main canvas. It has no frame of
+   its own. Spacing is unchanged.
    ===================================================================== */
-.bm-home,
-.accounts {
-  --text: var(--bm-color-text-secondary);
-  --text-h: var(--bm-color-text);
-  --bg: var(--bm-color-bg);
-  --border: var(--bm-color-border);
-  --code-bg: var(--bm-color-surface-raised);
-  --accent: var(--bm-color-primary);
-  --accent-bg: var(--bm-color-primary-soft);
-  --accent-border: var(--bm-color-primary-border);
-  --shadow: var(--bm-shadow-md);
-  padding: var(--bm-space-5);
-  color: var(--bm-color-text-secondary);
-  background: var(--bm-color-bg);
-  border: 1px solid var(--bm-color-border);
-  border-radius: var(--bm-radius-xl);
-  color-scheme: dark;
-}
-
-/* ---- Home dashboard ---- */
 .bm-home {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  padding: var(--bm-space-5);
+  color: var(--bm-color-text-secondary);
 }
 .bm-hero {
   display: flex;
@@ -484,8 +248,7 @@ body {
   white-space: nowrap;
 }
 
-/* The hero button: design-system.css restyles .bm-btn-light to a plain raised
-   button; this keeps it consistent with the green accent of the hero. */
+/* The hero button keeps the green accent of the hero. */
 .bm-home .bm-hero .bm-btn.bm-btn-light {
   color: var(--bm-color-primary);
   background: var(--bm-color-primary-soft);
@@ -797,16 +560,9 @@ body {
   padding: 14px 0;
 }
 
-/* =====================================================================
-   Phase 4.1 refinement — Home: seamless Obsidian canvas + glass surfaces
-   Everything below is scoped to the Home page (.bm-home), so Accounts and
-   the modules that are still light are not affected.
-   ===================================================================== */
-
-/* 1. Canvas. Only the shell that currently wraps the Home page turns dark;
-      the legacy light .bm-main block above is unchanged for every other page.
-      Two very faint glows (neon green, muted gold) give the glass something
-      to blur without adding any visible decoration. */
+/* ---- Home: glass surfaces (existing since Phase 4.1; unchanged) ----
+   The canvas itself now comes from the global .bm-main rule above. This
+   block only defines the glass variables the Home surfaces consume. */
 .bm-main:has(.bm-home) {
   --bm-glass-bg: rgba(23, 28, 25, 0.62);
   --bm-glass-bg-strong: rgba(31, 38, 34, 0.7);
@@ -816,31 +572,8 @@ body {
   --bm-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --bm-glass-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.7);
   --bm-glass-blur: blur(14px) saturate(120%);
-  color: var(--bm-color-text-secondary);
-  color-scheme: dark;
-  background:
-    radial-gradient(
-      60% 42% at 8% 0%,
-      rgba(69, 227, 125, 0.07),
-      transparent 70%
-    ),
-    radial-gradient(
-      50% 38% at 96% 6%,
-      rgba(200, 150, 32, 0.06),
-      transparent 70%
-    ),
-    var(--bm-color-bg);
 }
 
-/* The page no longer needs its own frame: it sits directly on the canvas.
-   Padding is unchanged, so spacing stays exactly as before. */
-.bm-main .bm-home {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-}
-
-/* 2. Glass surfaces */
 .bm-home .bm-hero,
 .bm-home .bm-stat,
 .bm-home .bm-panel {
@@ -930,8 +663,8 @@ body {
 
 /* ==========================================================
    ACCOUNTS PAGE — Transport Command Center
-   Scoped styles: only affects AccountsPage.jsx
-   (dark island, see the Phase 4.1 block above)
+   Scoped styles: only affects AccountsPage.jsx. The page sits directly on
+   the dark .bm-main canvas, like every other module page.
    ========================================================== */
 
 .accounts {
@@ -1392,38 +1125,14 @@ body {
 
 /* ---- Responsive ---- */
 @media (max-width: 900px) {
-  .bm-auth {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .bm-auth-brand {
-    padding: 22px 20px;
-    gap: 8px;
-  }
-  .bm-brand-headline {
-    font-size: 22px;
-  }
-  .bm-brand-text,
-  .bm-bus,
-  .bm-brand-points {
-    display: none;
-  }
-  .bm-auth-panel {
-    padding: 24px 16px;
-    justify-content: flex-start;
-  }
-
   .bm-two {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 520px) {
-  .bm-home,
-  .accounts {
+  .bm-home {
     padding: var(--bm-space-4) 14px;
-  }
-  .bm-auth-card {
-    padding: 24px 20px;
   }
   .bm-hero {
     padding: 20px;
