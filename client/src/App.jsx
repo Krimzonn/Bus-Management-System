@@ -19,6 +19,7 @@ import RoutesPage from "./pages/RoutesPage.jsx";
 import SchedulesPage from "./pages/SchedulesPage.jsx";
 import MaintenancePage from "./pages/MaintenancePage.jsx";
 import FuelPage from "./pages/FuelPage.jsx";
+import ReportsPage from "./pages/ReportsPage.jsx";
 import { navigate, usePath } from "./utils/navigation.js";
 import { CAPABILITIES, can } from "./utils/permissions.js";
 import "./App.css";
@@ -43,6 +44,7 @@ const MAINTENANCE_NAV = {
   icon: "wrench",
 };
 const FUEL_NAV = { key: "fuel", label: "Fuel", icon: "fuel" };
+const REPORTS_NAV = { key: "reports", label: "Reports", icon: "file" };
 const ADMIN_NAV = [
   { key: "accounts", label: "Accounts", icon: "users" },
   { key: "audit", label: "Audit log", icon: "clock" },
@@ -62,6 +64,7 @@ function Authenticated({ user, onLogout }) {
   const canViewOwnTrips = can(user, CAPABILITIES.VIEW_OWN_TRIPS);
   const canViewMaintenance = can(user, CAPABILITIES.VIEW_MAINTENANCE);
   const canViewFuel = can(user, CAPABILITIES.VIEW_FUEL);
+  const canViewReports = can(user, CAPABILITIES.VIEW_REPORTS);
 
   const navItems = [
     ...(!can(user, CAPABILITIES.APPLY_RECRUITMENT) ? [HOME_NAV] : []),
@@ -79,6 +82,7 @@ function Authenticated({ user, onLogout }) {
         : []),
     ...(canViewMaintenance ? [MAINTENANCE_NAV] : []),
     ...(canViewFuel ? [FUEL_NAV] : []),
+    ...(canViewReports ? [REPORTS_NAV] : []),
     ...(isAdmin ? ADMIN_NAV : []),
   ];
   // A user can never land on a page they have no nav item for, even if state were changed.
@@ -114,6 +118,8 @@ function Authenticated({ user, onLogout }) {
         <MaintenancePage user={user} />
       ) : current === "fuel" ? (
         <FuelPage user={user} />
+      ) : current === "reports" ? (
+        <ReportsPage user={user} />
       ) : current === "accounts" && isAdmin ? (
         <AccountsPage currentUser={user} />
       ) : current === "audit" && isAdmin ? (

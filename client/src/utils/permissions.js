@@ -4,8 +4,8 @@
 // /auth/me currently returns only { id, email, role } (no capabilities), so
 // these lists mirror the approved baselines in migrations 007_fleet_buses.sql,
 // 008_routes.sql, 009_drivers.sql, 012_scheduling.sql, 013_recruitment.sql,
-// 014_fleet_maintenance.sql, 015_fuel.sql and 016_notifications.sql. Replace
-// this with real capabilities once the API exposes them.
+// 014_fleet_maintenance.sql, 015_fuel.sql, 016_notifications.sql and
+// 017_reports.sql. Replace this with real capabilities once the API exposes them.
 
 export const CAPABILITIES = Object.freeze({
   APPLY_RECRUITMENT: "apply-recruitment",
@@ -29,6 +29,8 @@ export const CAPABILITIES = Object.freeze({
   ARCHIVE_FUEL: "archive-fuel",
   VIEW_OWN_NOTIFICATIONS: "view-own-notifications",
   UPDATE_OWN_NOTIFICATIONS: "update-own-notifications",
+  VIEW_REPORTS: "view-reports",
+  EXPORT_REPORTS: "export-reports",
 });
 
 const MANAGER_CAPABILITIES = [
@@ -60,6 +62,13 @@ const NOTIFICATION_CAPABILITIES = [
   CAPABILITIES.UPDATE_OWN_NOTIFICATIONS,
 ];
 
+// Migration 017: Admin, Administrative Staff and Transportation Manager view and
+// export the read-only operational reports.
+const REPORT_CAPABILITIES = [
+  CAPABILITIES.VIEW_REPORTS,
+  CAPABILITIES.EXPORT_REPORTS,
+];
+
 const ROLE_CAPABILITIES = Object.freeze({
   admin: [
     ...MANAGER_CAPABILITIES,
@@ -70,6 +79,7 @@ const ROLE_CAPABILITIES = Object.freeze({
     CAPABILITIES.VIEW_RECRUITMENT,
     CAPABILITIES.MANAGE_RECRUITMENT,
     ...NOTIFICATION_CAPABILITIES,
+    ...REPORT_CAPABILITIES,
   ],
   transportation_manager: [
     ...MANAGER_CAPABILITIES,
@@ -77,6 +87,7 @@ const ROLE_CAPABILITIES = Object.freeze({
     ...FUEL_CAPABILITIES,
     CAPABILITIES.VIEW_RECRUITMENT,
     ...NOTIFICATION_CAPABILITIES,
+    ...REPORT_CAPABILITIES,
   ],
   applicant: [CAPABILITIES.APPLY_RECRUITMENT, ...NOTIFICATION_CAPABILITIES],
   administrative_staff: [
@@ -87,6 +98,7 @@ const ROLE_CAPABILITIES = Object.freeze({
     ...MAINTENANCE_CAPABILITIES,
     ...FUEL_CAPABILITIES,
     ...NOTIFICATION_CAPABILITIES,
+    ...REPORT_CAPABILITIES,
   ],
   driver: [
     CAPABILITIES.VIEW_OWN_TRIPS,
