@@ -6,7 +6,7 @@ import "../landing.css";
 
 // Drop a real photograph at client/public/images/hero-coach.jpg.
 // If it is missing or fails to load, an SVG illustration is shown instead.
-const HERO_IMAGE = "/images/hero-coach.jpg";
+const HERO_IMAGE = "/images/hero_bus.jpg";
 const HERO_ALT = "A modern touring coach on the road";
 
 const NAV = [
@@ -253,7 +253,7 @@ export default function LandingPage({ onAccessPortal }) {
                 behavior: prefersReducedMotion() ? "auto" : "smooth",
               });
             }}
-            aria-label="Al-Madani Travellers, back to top"
+            aria-label="Al-Medinah Travels, back to top"
           >
             <BrandLogo prefix="lp" />
           </a>
@@ -295,7 +295,7 @@ export default function LandingPage({ onAccessPortal }) {
                 <span className="lp-title-accent">Smoother Journeys.</span>
               </h1>
               <p className="lp-lead lp-rise" style={{ "--d": "0.28s" }}>
-                Al-Madani Travellers brings vehicles, routes, schedules and
+                Al-Medinah Travels brings vehicles, routes, schedules and
                 drivers into one secure platform, so every journey is planned
                 with clarity and run with confidence.
               </p>
@@ -451,7 +451,7 @@ export default function LandingPage({ onAccessPortal }) {
             <div>
               <p className="lp-eyebrow">Team portal</p>
               <h2 className="lp-h2" id="lp-cta-title">
-                Sign in to your Al-Madani Travellers portal.
+                Sign in to your Al-Medinah Travels portal.
               </h2>
               <p className="lp-sub">
                 Internal accounts are created and managed by your administrator.
@@ -481,7 +481,7 @@ export default function LandingPage({ onAccessPortal }) {
       <footer className="lp-footer">
         <div className="lp-wrap lp-footer-in">
           <p>
-            © {new Date().getFullYear()} Al-Madani Travellers. All rights
+            © {new Date().getFullYear()} Al-Medinah Travels. All rights
             reserved.
           </p>
           <p>Bus Management System</p>
