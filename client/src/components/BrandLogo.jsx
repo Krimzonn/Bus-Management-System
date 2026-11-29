@@ -6,7 +6,7 @@ import Icon from "./Icon.jsx";
 // each stylesheet styles its own copy and no global rule is shared or changed.
 export default function BrandLogo({
   prefix,
-  name = "Al-Madani Travellers",
+  name = "Al-Medinah Travels",
   descriptor = "Bus Management System",
 }) {
   return (

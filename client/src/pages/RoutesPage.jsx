@@ -276,7 +276,7 @@ function RoutesWorkspace({ canManage }) {
             {!canManage && <span className="rt-pill">View only</span>}
           </div>
           <p className="rt-subtitle">
-            Manage and monitor the routes operated by Al-Madani Travellers.
+            Manage and monitor the routes operated by Al-Medinah Travels.
           </p>
         </div>
         <div className="rt-header-actions">
