@@ -142,6 +142,33 @@
   --bm-duration-base: 180ms;
   --bm-duration-slow: 280ms;
   --bm-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* ---- Semantic tone tokens (Phase 4.1, additive) ----
+     fg = text/icon/dot color, bg = tinted fill, bd = tinted border.
+     Built from the Phase 1 semantic colors, so they read on dark surfaces. */
+  --bm-tone-success-fg: #45e37d;
+  --bm-tone-success-bg: rgba(69, 227, 125, 0.12);
+  --bm-tone-success-bd: rgba(69, 227, 125, 0.35);
+
+  --bm-tone-danger-fg: #f87171;
+  --bm-tone-danger-bg: rgba(248, 113, 113, 0.12);
+  --bm-tone-danger-bd: rgba(248, 113, 113, 0.35);
+
+  --bm-tone-warning-fg: #fbbf24;
+  --bm-tone-warning-bg: rgba(251, 191, 36, 0.12);
+  --bm-tone-warning-bd: rgba(251, 191, 36, 0.35);
+
+  --bm-tone-info-fg: #60a5fa;
+  --bm-tone-info-bg: rgba(96, 165, 250, 0.12);
+  --bm-tone-info-bd: rgba(96, 165, 250, 0.35);
+
+  --bm-tone-accent-fg: #ddaa2f;
+  --bm-tone-accent-bg: rgba(200, 150, 32, 0.14);
+  --bm-tone-accent-bd: rgba(200, 150, 32, 0.45);
+
+  --bm-tone-neutral-fg: #a9b3ac;
+  --bm-tone-neutral-bg: #1f2622;
+  --bm-tone-neutral-bd: #36413b;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,29 +1,32 @@
 /* =====================================================================
    Notifications (features/notifications/*)
    Everything is prefixed ntf-. All colours are the local variables below,
-   so the feature can be restyled in one place. The panel is portaled to
-   <body>, so the variables are declared on every top-level ntf element.
+   which point at the Phase 1 tokens, so the feature can be restyled in one
+   place. The panel is portaled to <body>, so the variables are declared on
+   every top-level ntf element.
+   Phase 4.1: dark premium surfaces. Positioning, animation, portal and
+   responsive behaviour are unchanged.
    ===================================================================== */
 
 .ntf-bell,
 .ntf-panel,
 .ntf-scrim {
-  --ntf-navy: #0b1b3a;
-  --ntf-navy-2: #11295a;
-  --ntf-gold: #c9a24d;
-  --ntf-surface: #ffffff;
-  --ntf-subtle: #fafbfc;
-  --ntf-border: #e6e8ec;
-  --ntf-border-strong: #d5d9e0;
-  --ntf-text: #101828;
-  --ntf-text-2: #475467;
-  --ntf-text-3: #667085;
-  --ntf-unread-bg: #f4f7fd;
-  --ntf-danger: #d92d20;
-  --ntf-shadow:
-    0 16px 40px -12px rgba(16, 24, 40, 0.28), 0 2px 6px rgba(16, 24, 40, 0.08);
+  --ntf-navy: var(--bm-color-text);
+  --ntf-navy-2: var(--bm-color-primary);
+  --ntf-gold: var(--bm-color-accent);
+  --ntf-surface: var(--bm-color-surface);
+  --ntf-raised: var(--bm-color-surface-raised);
+  --ntf-subtle: var(--bm-color-bg-subtle);
+  --ntf-border: var(--bm-color-border);
+  --ntf-border-strong: var(--bm-color-border-strong);
+  --ntf-text: var(--bm-color-text);
+  --ntf-text-2: var(--bm-color-text-secondary);
+  --ntf-text-3: var(--bm-color-text-muted);
+  --ntf-unread-bg: rgba(69, 227, 125, 0.07);
+  --ntf-danger: var(--bm-color-danger);
+  --ntf-shadow: var(--bm-shadow-lg), 0 0 0 1px rgba(0, 0, 0, 0.35);
   --ntf-dur: 160ms;
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 .ntf-icon {
@@ -53,23 +56,28 @@
   width: 38px;
   height: 38px;
   padding: 0;
-  color: var(--ntf-text);
-  background: var(--ntf-surface);
+  color: var(--ntf-text-2);
+  background: var(--ntf-raised);
   border: 1px solid var(--ntf-border-strong);
   border-radius: 8px;
   cursor: pointer;
   transition:
     background-color var(--ntf-dur),
-    border-color var(--ntf-dur);
+    border-color var(--ntf-dur),
+    color var(--ntf-dur);
 }
 .ntf-bell:hover,
 .ntf-bell.is-open {
-  background: #f9fafb;
-  border-color: #c4cad4;
+  color: var(--ntf-text);
+  background: var(--bm-color-surface-hover);
+  border-color: var(--bm-color-border-hover);
+}
+.ntf-bell.is-open {
+  border-color: var(--bm-color-primary-border);
 }
 .ntf-bell:focus-visible {
-  outline: 2px solid var(--ntf-navy-2);
-  outline-offset: 2px;
+  outline: var(--bm-focus-ring-width) solid var(--bm-color-focus);
+  outline-offset: var(--bm-focus-ring-offset);
 }
 .ntf-badge {
   position: absolute;
@@ -83,9 +91,9 @@
   font-weight: 700;
   line-height: 16px;
   text-align: center;
-  color: #fff;
+  color: var(--bm-color-text-on-primary);
   background: var(--ntf-danger);
-  border: 2px solid #fff;
+  border: 2px solid var(--bm-color-bg);
   border-radius: 999px;
   pointer-events: none;
   font-variant-numeric: tabular-nums;
@@ -106,13 +114,13 @@
   box-sizing: border-box;
   width: min(420px, calc(100vw - 32px));
   max-height: min(600px, calc(100dvh - 80px));
-  color: var(--ntf-text);
+  color: var(--ntf-text-2);
   font-size: 14px;
   line-height: 1.5;
   letter-spacing: 0;
   text-align: left;
   background: var(--ntf-surface);
-  border: 1px solid var(--ntf-border);
+  border: 1px solid var(--ntf-border-strong);
   border-radius: 14px;
   box-shadow: var(--ntf-shadow);
   outline: none;
@@ -139,6 +147,8 @@
   gap: 12px;
   padding: 14px 16px;
   border-bottom: 1px solid var(--ntf-border);
+  border-radius: 14px 14px 0 0;
+  background: var(--ntf-subtle);
 }
 .ntf-head-text {
   display: flex;
@@ -150,15 +160,15 @@
 .ntf-title {
   font-size: 16px;
   font-weight: 600;
-  color: var(--ntf-navy);
+  color: var(--ntf-text);
 }
 .ntf-count {
   padding: 2px 9px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--ntf-navy-2);
-  background: #eef2fa;
-  border: 1px solid #d3dcf0;
+  color: var(--bm-color-primary);
+  background: var(--bm-color-primary-soft);
+  border: 1px solid var(--bm-color-primary-border);
   border-radius: 999px;
 }
 .ntf-head-actions {
@@ -182,7 +192,7 @@
 }
 .ntf-icon-btn:hover:not(:disabled) {
   color: var(--ntf-text);
-  background: #eef0f3;
+  background: var(--ntf-raised);
 }
 .ntf-icon-btn:disabled {
   opacity: 0.55;
@@ -191,7 +201,7 @@
 .ntf-icon-btn:focus-visible,
 .ntf-item-btn:focus-visible,
 .ntf-btn:focus-visible {
-  outline: 2px solid var(--ntf-navy-2);
+  outline: var(--bm-focus-ring-width) solid var(--bm-color-focus);
   outline-offset: -2px;
 }
 
@@ -218,7 +228,7 @@
 }
 .ntf-item.is-unread {
   background: var(--ntf-unread-bg);
-  box-shadow: inset 3px 0 0 var(--ntf-gold);
+  box-shadow: inset 3px 0 0 var(--bm-color-primary);
 }
 .ntf-item-btn {
   display: grid;
@@ -237,7 +247,7 @@ button.ntf-item-btn {
   transition: background-color var(--ntf-dur);
 }
 button.ntf-item-btn:hover {
-  background: rgba(17, 41, 90, 0.05);
+  background: rgba(69, 227, 125, 0.06);
 }
 button.ntf-item-btn[aria-disabled="true"] {
   cursor: progress;
@@ -253,25 +263,26 @@ button.ntf-item-btn[aria-disabled="true"] {
   border: 1px solid var(--t-bd);
   border-radius: 10px;
 }
+/* navy -> info, amber -> warning, red -> danger, grey -> neutral */
 .ntf-tone-navy {
-  --t-bg: #eef2fa;
-  --t-fg: #11295a;
-  --t-bd: #d3dcf0;
+  --t-bg: var(--bm-tone-info-bg);
+  --t-fg: var(--bm-tone-info-fg);
+  --t-bd: var(--bm-tone-info-bd);
 }
 .ntf-tone-amber {
-  --t-bg: #fffaeb;
-  --t-fg: #b54708;
-  --t-bd: #fedf89;
+  --t-bg: var(--bm-tone-warning-bg);
+  --t-fg: var(--bm-tone-warning-fg);
+  --t-bd: var(--bm-tone-warning-bd);
 }
 .ntf-tone-red {
-  --t-bg: #fef3f2;
-  --t-fg: #b42318;
-  --t-bd: #fecdca;
+  --t-bg: var(--bm-tone-danger-bg);
+  --t-fg: var(--bm-tone-danger-fg);
+  --t-bd: var(--bm-tone-danger-bd);
 }
 .ntf-tone-grey {
-  --t-bg: #f2f4f7;
-  --t-fg: #344054;
-  --t-bd: #d0d5dd;
+  --t-bg: var(--bm-tone-neutral-bg);
+  --t-fg: var(--bm-tone-neutral-fg);
+  --t-bd: var(--bm-tone-neutral-bd);
 }
 .ntf-item-main {
   display: flex;
@@ -299,9 +310,9 @@ button.ntf-item-btn[aria-disabled="true"] {
   padding: 1px 8px;
   font-size: 11.5px;
   font-weight: 600;
-  color: #7a5a10;
-  background: #fbf3dc;
-  border: 1px solid #ecd9a0;
+  color: var(--bm-color-accent-hover);
+  background: var(--bm-color-accent-soft);
+  border: 1px solid var(--bm-color-accent-border);
   border-radius: 999px;
 }
 .ntf-new::before {
@@ -343,7 +354,7 @@ button.ntf-item-btn[aria-disabled="true"] {
   color: var(--ntf-text-3);
 }
 .ntf-item-error {
-  color: #b42318;
+  color: var(--bm-feedback-danger-text);
 }
 
 /* ---- Footer / pagination ---- */
@@ -360,7 +371,7 @@ button.ntf-item-btn[aria-disabled="true"] {
 }
 .ntf-foot-error {
   font-size: 12.5px;
-  color: #b42318;
+  color: var(--bm-feedback-danger-text);
 }
 .ntf-btn {
   display: inline-flex;
@@ -373,7 +384,7 @@ button.ntf-item-btn[aria-disabled="true"] {
   font-size: 13.5px;
   font-weight: 500;
   color: var(--ntf-text);
-  background: var(--ntf-surface);
+  background: var(--ntf-raised);
   border: 1px solid var(--ntf-border-strong);
   border-radius: 8px;
   cursor: pointer;
@@ -382,8 +393,8 @@ button.ntf-item-btn[aria-disabled="true"] {
     border-color var(--ntf-dur);
 }
 .ntf-btn:hover:not(:disabled) {
-  background: #f9fafb;
-  border-color: #c4cad4;
+  background: var(--bm-color-surface-hover);
+  border-color: var(--bm-color-border-hover);
 }
 .ntf-btn:disabled {
   opacity: 0.6;
@@ -401,9 +412,9 @@ button.ntf-item-btn[aria-disabled="true"] {
   gap: 12px;
   padding: 10px 16px;
   font-size: 13px;
-  color: #b42318;
-  background: #fef3f2;
-  border-bottom: 1px solid #fecdca;
+  color: var(--bm-feedback-danger-text);
+  background: var(--bm-feedback-danger-bg);
+  border-bottom: 1px solid var(--bm-feedback-danger-border);
 }
 
 /* ---- Empty / error states ---- */
@@ -421,19 +432,20 @@ button.ntf-item-btn[aria-disabled="true"] {
   width: 46px;
   height: 46px;
   margin-bottom: 6px;
-  color: var(--ntf-navy);
-  background: #eef2fa;
-  border: 1px solid #d3dcf0;
+  color: var(--bm-color-primary);
+  background: var(--bm-color-primary-soft);
+  border: 1px solid var(--bm-color-primary-border);
   border-radius: 12px;
 }
 .ntf-state-icon-red {
-  color: #b42318;
-  background: #fef3f2;
-  border-color: #fecdca;
+  color: var(--bm-tone-danger-fg);
+  background: var(--bm-tone-danger-bg);
+  border-color: var(--bm-tone-danger-bd);
 }
 .ntf-state-title {
   font-size: 15px;
   font-weight: 600;
+  color: var(--ntf-text);
 }
 .ntf-state-text {
   max-width: 36ch;
@@ -459,7 +471,7 @@ button.ntf-item-btn[aria-disabled="true"] {
 .ntf-skel {
   display: block;
   height: 11px;
-  background: #eceef2;
+  background: var(--ntf-raised);
   border-radius: 6px;
   animation: ntf-pulse 1.4s ease-in-out infinite;
 }
@@ -537,7 +549,7 @@ button.ntf-item-btn[aria-disabled="true"] {
     position: fixed;
     inset: 0;
     z-index: 140;
-    background: rgba(8, 20, 44, 0.45);
+    background: var(--bm-color-overlay);
     animation: ntf-fade var(--ntf-dur) ease-out both;
   }
   .ntf-scrim[data-state="closing"] {
@@ -556,6 +568,9 @@ button.ntf-item-btn[aria-disabled="true"] {
   }
   .ntf-panel[data-state="closing"] {
     animation: ntf-slide-out 160ms ease-in both;
+  }
+  .ntf-head {
+    border-radius: 0;
   }
   .ntf-icon-btn {
     width: 40px;
