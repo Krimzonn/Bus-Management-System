@@ -1,0 +1,153 @@
+/* =====================================================================
+   Design tokens — single source of truth for the Bus Management System.
+   Loaded first (via @import at the top of index.css). Nothing in this
+   file selects elements; it only defines custom properties.
+   Brand: Obsidian Black, Neon Green, Muted Gold, Elevated Dark.
+   ===================================================================== */
+
+:root {
+  /* ---- Brand palette (official) ---- */
+  --bm-brand-obsidian: #090b0a;
+  --bm-brand-green: #45e37d;
+  --bm-brand-gold: #c89620;
+  --bm-brand-elevated: #171c19;
+
+  /* ---- Semantic colors (functional, not brand) ---- */
+  --bm-color-success: #45e37d;
+  --bm-color-danger: #f87171;
+  --bm-color-warning: #fbbf24;
+  --bm-color-info: #60a5fa;
+
+  /* Opaque feedback boxes: readable on dark AND on legacy light panels. */
+  --bm-feedback-success-bg: #0f2a1a;
+  --bm-feedback-success-border: #1e5a37;
+  --bm-feedback-success-text: #86efac;
+  --bm-feedback-danger-bg: #2b1517;
+  --bm-feedback-danger-border: #5c2429;
+  --bm-feedback-danger-text: #fca5a5;
+  --bm-feedback-warning-bg: #2b2210;
+  --bm-feedback-warning-border: #5a4510;
+  --bm-feedback-warning-text: #fcd34d;
+  --bm-feedback-info-bg: #10233a;
+  --bm-feedback-info-border: #1e4a7a;
+  --bm-feedback-info-text: #93c5fd;
+
+  /* ---- Backgrounds and surfaces ---- */
+  --bm-color-bg: var(--bm-brand-obsidian); /* application background */
+  --bm-color-bg-subtle: #0e1210; /* inset areas, input fields */
+  --bm-color-surface: var(--bm-brand-elevated); /* cards, panels */
+  --bm-color-surface-raised: #1f2622; /* secondary buttons, raised items */
+  --bm-color-surface-hover: #262e2a;
+  --bm-color-overlay: rgba(9, 11, 10, 0.72);
+
+  /* ---- Text ---- */
+  --bm-color-text: #edf2ee;
+  --bm-color-text-secondary: #a9b3ac;
+  --bm-color-text-muted: #8b968f;
+  --bm-color-text-disabled: #5f6a63;
+  --bm-color-text-on-primary: #06110a;
+  --bm-color-link: var(--bm-brand-green);
+  --bm-color-link-hover: #6bee9a;
+
+  /* ---- Borders and dividers ---- */
+  --bm-color-border: #262e2a;
+  --bm-color-border-strong: #36413b;
+  --bm-color-border-hover: #4a564f;
+
+  /* ---- Primary (neon green) ---- */
+  --bm-color-primary: var(--bm-brand-green);
+  --bm-color-primary-hover: #6bee9a;
+  --bm-color-primary-active: #34c96a;
+  --bm-color-primary-soft: rgba(69, 227, 125, 0.12);
+  --bm-color-primary-border: rgba(69, 227, 125, 0.4);
+
+  /* ---- Accent (muted gold, secondary details) ---- */
+  --bm-color-accent: var(--bm-brand-gold);
+  --bm-color-accent-hover: #ddaa2f;
+  --bm-color-accent-soft: rgba(200, 150, 32, 0.14);
+  --bm-color-accent-border: rgba(200, 150, 32, 0.45);
+
+  /* ---- Focus ---- */
+  --bm-color-focus: var(--bm-brand-green);
+  --bm-color-focus-on-light: #0e8a44; /* for legacy light surfaces */
+  --bm-focus-ring-width: 2px;
+  --bm-focus-ring-offset: 2px;
+  --bm-focus-glow: 0 0 0 3px rgba(69, 227, 125, 0.18);
+
+  /* ---- Misc UI colors ---- */
+  --bm-color-selection: rgba(69, 227, 125, 0.32);
+  --bm-color-scrollbar-thumb: #3a453f;
+  --bm-color-scrollbar-thumb-hover: #4a564f;
+
+  /* ---- Radii ---- */
+  --bm-radius-xs: 4px;
+  --bm-radius-sm: 6px;
+  --bm-radius-md: 8px;
+  --bm-radius-lg: 12px;
+  --bm-radius-xl: 16px;
+  --bm-radius-pill: 999px;
+
+  /* ---- Shadows ---- */
+  --bm-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --bm-shadow-md: 0 6px 16px -4px rgba(0, 0, 0, 0.5);
+  --bm-shadow-lg: 0 18px 40px -12px rgba(0, 0, 0, 0.65);
+  --bm-shadow-glow:
+    0 0 0 1px rgba(69, 227, 125, 0.35), 0 4px 18px rgba(69, 227, 125, 0.22);
+
+  /* ---- Spacing (4px scale) ---- */
+  --bm-space-1: 4px;
+  --bm-space-2: 8px;
+  --bm-space-3: 12px;
+  --bm-space-4: 16px;
+  --bm-space-5: 20px;
+  --bm-space-6: 24px;
+  --bm-space-8: 32px;
+  --bm-space-10: 40px;
+  --bm-space-12: 48px;
+
+  /* ---- Typography ---- */
+  --bm-font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --bm-font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --bm-text-xs: 12px;
+  --bm-text-sm: 13px;
+  --bm-text-md: 14px;
+  --bm-text-base: 16px;
+  --bm-text-lg: 18px;
+  --bm-text-xl: 20px;
+  --bm-text-2xl: 24px;
+  --bm-text-3xl: 28px;
+  --bm-leading-tight: 1.25;
+  --bm-leading-base: 1.5;
+  --bm-weight-regular: 400;
+  --bm-weight-medium: 500;
+  --bm-weight-semibold: 600;
+  --bm-weight-bold: 700;
+
+  /* ---- Z-index layers (existing hard-coded values map onto these) ---- */
+  --bm-z-base: 0;
+  --bm-z-topbar: 40;
+  --bm-z-sidebar: 50;
+  --bm-z-dropdown: 100;
+  --bm-z-scrim: 110;
+  --bm-z-drawer: 120;
+  --bm-z-popover: 150;
+  --bm-z-modal: 200;
+  --bm-z-toast: 300;
+
+  /* ---- Motion ---- */
+  --bm-duration-fast: 120ms;
+  --bm-duration-base: 180ms;
+  --bm-duration-slow: 280ms;
+  --bm-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --bm-duration-fast: 0.01ms;
+    --bm-duration-base: 0.01ms;
+    --bm-duration-slow: 0.01ms;
+  }
+}
