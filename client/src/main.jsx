@@ -5,6 +5,8 @@ import App from "./App.jsx";
 // Must stay AFTER the App import: App pulls in theme.css and the feature
 // stylesheets, and the shared design-system overrides must load after them.
 import "./styles/design-system.css";
+// Accessibility refinements load last so they apply on top of everything.
+import "./styles/accessibility.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

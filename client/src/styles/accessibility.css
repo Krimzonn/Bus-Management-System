@@ -1,0 +1,86 @@
+/* =====================================================================
+   Accessibility refinements (Phase 5.4). Loaded last (main.jsx), after
+   design-system.css. Only adds what an actual issue needs. Uses the
+   existing tokens. No animation is added, so prefers-reduced-motion is
+   unaffected.
+   ===================================================================== */
+
+/* ---- Scrollable table regions made focusable by useScrollableRegions ----
+   The panels clip overflow, so the ring is drawn inward. */
+[data-scroll-region]:focus-visible {
+  outline: var(--bm-focus-ring-width) solid var(--bm-focus-ring-color);
+  outline-offset: -2px;
+}
+
+/* ---- Page focus target ----
+   <main> receives programmatic focus after navigation. It is not an
+   interactive control, so it must not show a ring. */
+#bm-main:focus,
+#bm-main:focus-visible {
+  outline: none;
+}
+
+/* ---- Placeholder contrast ----
+   The shared 0.8 opacity drops muted placeholder text below 4.5:1 on the
+   dark input background. Placeholders are shown at full opacity. */
+:is(input, textarea)::placeholder {
+  opacity: 1 !important;
+}
+
+/* ---- Small close controls: enlarge the hit area, not the visual ----
+   The chip remove button (20px) and toast close button (24px) get an
+   invisible 44px target. */
+html .al .al-chip-x,
+html [class*="-toast-close"] {
+  position: relative;
+}
+.al-chip-x::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+[class*="-toast-close"]::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
+
+/* ---- Touch targets: at least 44 x 44 on touch (coarse) pointers ----
+   !important is used on min-height / min-width only, because several
+   existing rules set their own min-height (.sc-input, .lp-nav a,
+   .accounts .inline-row button) with higher specificity. */
+@media (pointer: coarse) {
+  :is(
+    .bm-btn,
+    .bm-btn-sm,
+    [class*="-icon-btn"],
+    .au-password-toggle,
+    .bm-shell-toggle,
+    .bm-sidebar-close,
+    .bm-nav-item,
+    .bm-link,
+    .au-link,
+    .ntf-bell,
+    .ntf-btn,
+    .al-btn,
+    .al-row-btn,
+    .dr-tab,
+    .mt-tab,
+    .rpt-tab,
+    .accounts button,
+    .lp-nav a,
+    summary
+  ) {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+
+  :is(input, select, textarea):not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="hidden"],
+    [type="range"]
+  ) {
+    min-height: 44px !important;
+  }
+}

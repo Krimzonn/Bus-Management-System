@@ -61,7 +61,9 @@ function CreateAccountForm({ onCreated, onError }) {
         required
         disabled={busy}
       />
-      <label htmlFor="new-password">Temporary password (min. 12 characters)</label>
+      <label htmlFor="new-password">
+        Temporary password (min. 12 characters)
+      </label>
       <input
         id="new-password"
         type="password"
@@ -104,7 +106,11 @@ function AccountDetail({ account, isSelf, onUpdated, onError, onClose }) {
 
   function handleEmail(event) {
     event.preventDefault();
-    run("email", () => updateAccountEmail(account.id, email.trim()), "Email updated.");
+    run(
+      "email",
+      () => updateAccountEmail(account.id, email.trim()),
+      "Email updated.",
+    );
   }
 
   function handleRole(event) {
@@ -116,7 +122,9 @@ function AccountDetail({ account, isSelf, onUpdated, onError, onClose }) {
     const activate = !account.isActive;
     if (
       !activate &&
-      !window.confirm(`Deactivate ${account.email}? They will no longer be able to sign in.`)
+      !window.confirm(
+        `Deactivate ${account.email}? They will no longer be able to sign in.`,
+      )
     ) {
       return;
     }
@@ -133,18 +141,25 @@ function AccountDetail({ account, isSelf, onUpdated, onError, onClose }) {
     <section className="card detail" aria-label="Account details">
       <div className="row-between">
         <h2>Account details</h2>
-        <button type="button" onClick={onClose}>Close</button>
+        <button type="button" onClick={onClose}>
+          Close
+        </button>
       </div>
 
       <dl className="info">
         <dt>ID</dt>
         <dd>{account.id}</dd>
         <dt>Email</dt>
-        <dd>{account.email}{isSelf && " (you)"}</dd>
+        <dd>
+          {account.email}
+          {isSelf && " (you)"}
+        </dd>
         <dt>Role</dt>
         <dd>{roleLabel(account.role)}</dd>
         <dt>Status</dt>
-        <dd><StatusBadge isActive={account.isActive} /></dd>
+        <dd>
+          <StatusBadge isActive={account.isActive} />
+        </dd>
         <dt>Created</dt>
         <dd>{formatDate(account.createdAt)}</dd>
         <dt>Updated</dt>
@@ -182,7 +197,9 @@ function AccountDetail({ account, isSelf, onUpdated, onError, onClose }) {
           >
             {!account.role && <option value="">Select a role…</option>}
             {ROLES.map((r) => (
-              <option key={r.key} value={r.key}>{r.label}</option>
+              <option key={r.key} value={r.key}>
+                {r.label}
+              </option>
             ))}
           </select>
           <button
@@ -192,7 +209,9 @@ function AccountDetail({ account, isSelf, onUpdated, onError, onClose }) {
             {busy === "role" ? "Saving…" : "Assign role"}
           </button>
         </div>
-        {isSelf && <p className="muted small">You cannot change your own role.</p>}
+        {isSelf && (
+          <p className="muted small">You cannot change your own role.</p>
+        )}
       </form>
 
       <div className="inline-form">
@@ -206,7 +225,9 @@ function AccountDetail({ account, isSelf, onUpdated, onError, onClose }) {
           >
             {busy === "status"
               ? "Saving…"
-              : account.isActive ? "Deactivate account" : "Activate account"}
+              : account.isActive
+                ? "Deactivate account"
+                : "Activate account"}
           </button>
         </div>
         {isSelf && account.isActive && (
@@ -284,6 +305,11 @@ export default function AccountsPage({ currentUser }) {
 
   return (
     <div className="accounts">
+      {/* Page heading for assistive technology. Visually hidden, so the
+          existing layout and the visible "Internal accounts" heading are
+          unchanged. */}
+      <h1 className="sr-only">Accounts</h1>
+
       <div className="row-between">
         <h2>Internal accounts</h2>
         <button type="button" onClick={reload} disabled={loading}>
@@ -302,10 +328,16 @@ export default function AccountsPage({ currentUser }) {
 
       <div className="accounts-layout">
         <section className="card list" aria-label="Account list">
-          {loading && <p className="muted" role="status">Loading accounts…</p>}
+          {loading && (
+            <p className="muted" role="status">
+              Loading accounts…
+            </p>
+          )}
 
           {!loading && loadError && (
-            <p className="message error" role="alert">{loadError}</p>
+            <p className="message error" role="alert">
+              {loadError}
+            </p>
           )}
 
           {!loading && !loadError && accounts.length === 0 && (
@@ -315,12 +347,15 @@ export default function AccountsPage({ currentUser }) {
           {!loading && !loadError && accounts.length > 0 && (
             <div className="table-wrap">
               <table>
+                <caption className="sr-only">Internal accounts</caption>
                 <thead>
                   <tr>
                     <th>Email</th>
                     <th>Role</th>
                     <th>Status</th>
-                    <th><span className="sr-only">Actions</span></th>
+                    <th>
+                      <span className="sr-only">Actions</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -338,7 +373,10 @@ export default function AccountsPage({ currentUser }) {
                         <StatusBadge isActive={account.isActive} />
                       </td>
                       <td>
-                        <button type="button" onClick={() => handleSelect(account.id)}>
+                        <button
+                          type="button"
+                          onClick={() => handleSelect(account.id)}
+                        >
                           Manage
                         </button>
                       </td>

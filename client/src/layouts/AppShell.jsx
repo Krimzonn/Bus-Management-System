@@ -8,6 +8,7 @@ import {
 } from "react";
 import Icon from "../components/Icon.jsx";
 import NotificationBell from "../features/notifications/NotificationBell.jsx";
+import useScrollableRegions from "../hooks/useScrollableRegions.js";
 import { roleLabel } from "../services/api.js";
 import { CAPABILITIES, can } from "../utils/permissions.js";
 import "./appShell.css";
@@ -25,9 +26,14 @@ import "./appShell.css";
 // drawer is open, so the drawer itself is never inside an inert subtree.
 // The notification bell is a UI hint (shown for roles that may view their own
 // notifications); the backend checks every request.
+//
+// Phase 5.4: when the page changes, the new page is announced in a polite live
+// region, focus moves to <main>, and the document title follows the page.
 
 const DRAWER_QUERY = "(max-width: 900px)";
 const ADMIN_KEYS = new Set(["accounts", "audit"]);
+const BASE_TITLE = "Al-Medinah Travels | Transport Management";
+const TITLE_SUFFIX = "Al-Medinah Travels";
 const FOCUSABLE =
   'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
@@ -93,14 +99,21 @@ export default function AppShell({
   const [open, setOpen] = useState(false);
   const [tip, setTip] = useState(null); // { label, top, left } for the collapsed sidebar
   const [prevMobile, setPrevMobile] = useState(isMobile);
+  const [announcedPage, setAnnouncedPage] = useState(page);
+  const [announcement, setAnnouncement] = useState("");
 
   const sidebarRef = useRef(null);
   const closeRef = useRef(null);
   const toggleRef = useRef(null);
+  const mainRef = useRef(null);
   const wasOpenRef = useRef(false);
+  const focusedPageRef = useRef(page);
 
   const workspaceId = useId();
   const adminId = useId();
+
+  const current = navItems.find((item) => item.key === page);
+  const pageLabel = current?.label ?? "Home";
 
   // Crossing the breakpoint resets transient state (adjusted during render so
   // no effect has to set state).
@@ -110,8 +123,29 @@ export default function AppShell({
     setTip(null);
   }
 
+  // A page change is announced to screen readers (also adjusted during render).
+  if (announcedPage !== page) {
+    setAnnouncedPage(page);
+    setAnnouncement(`${pageLabel} page`);
+  }
+
   const drawerOpen = isMobile && open;
   const iconOnly = collapsed && !isMobile;
+
+  // Makes overflowing tables keyboard-scrollable (focusable only when needed).
+  useScrollableRegions();
+
+  /* ---- Document title follows the page ---- */
+  useEffect(() => {
+    document.title = `${pageLabel} | ${TITLE_SUFFIX}`;
+  }, [pageLabel]);
+
+  useEffect(
+    () => () => {
+      document.title = BASE_TITLE;
+    },
+    [],
+  );
 
   /* ---- Drawer: scroll lock (html and body, previous values restored) ---- */
   useEffect(() => {
@@ -137,6 +171,16 @@ export default function AppShell({
     }
     wasOpenRef.current = drawerOpen;
   }, [drawerOpen]);
+
+  /* ---- Page change: move focus to <main> ----
+     Declared after the drawer effect so that, when navigating from the mobile
+     drawer, <main> keeps focus instead of the menu toggle. Nothing happens on
+     the first render (the ref starts equal to the page). */
+  useEffect(() => {
+    if (focusedPageRef.current === page) return;
+    focusedPageRef.current = page;
+    mainRef.current?.focus({ preventScroll: true });
+  }, [page]);
 
   /* ---- Drawer: Escape closes, Tab stays inside ---- */
   useEffect(() => {
@@ -227,7 +271,6 @@ export default function AppShell({
   }
 
   /* ---- Derived view data ---- */
-  const current = navItems.find((item) => item.key === page);
   const initial = (user.email || "?").charAt(0).toUpperCase();
   const showNotifications = can(user, CAPABILITIES.VIEW_OWN_NOTIFICATIONS);
   const workspaceItems = navItems.filter((item) => !ADMIN_KEYS.has(item.key));
@@ -291,6 +334,17 @@ export default function AppShell({
       >
         Skip to content
       </a>
+
+      {/* Announces page changes to screen readers. Outside <main>, so it is
+          never inside the inert subtree. */}
+      <div
+        className="sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {announcement}
+      </div>
 
       <div
         className="bm-scrim"
@@ -374,12 +428,12 @@ export default function AppShell({
           >
             {isMobile ? <Icon name="menu" /> : <ShellIcon name="panel" />}
           </button>
-          <p className="bm-topbar-title">{current?.label ?? "Home"}</p>
+          <p className="bm-topbar-title">{pageLabel}</p>
           {showNotifications && <NotificationBell />}
           <span className="bm-role-chip">{roleLabel(user.role)}</span>
         </header>
 
-        <main id="bm-main" className="bm-content" tabIndex={-1}>
+        <main id="bm-main" ref={mainRef} className="bm-content" tabIndex={-1}>
           {children}
         </main>
       </div>
