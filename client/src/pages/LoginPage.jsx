@@ -1,14 +1,16 @@
 import { useState } from "react";
 import AuthLayout from "../layouts/AuthLayout.jsx";
-import Icon from "../components/Icon.jsx";
+import PasswordField from "../components/PasswordField.jsx";
 import { errorMessage, login } from "../services/api.js";
 
 // Same behaviour as before: login(), error text from api.js, session notice.
 // onBack (optional) shows a "Back to home" link that returns to the landing page.
+// onRegister (optional) shows a button that opens the applicant registration page.
+// The error alert is a general authentication message, so it is deliberately
+// not linked to any single input.
 export default function LoginPage({ notice, onLoggedIn, onBack, onRegister }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -32,7 +34,7 @@ export default function LoginPage({ notice, onLoggedIn, onBack, onRegister }) {
       subtitle="Sign in to continue."
       footer="Internal accounts are created by an Admin."
     >
-      <form className="bm-form" onSubmit={handleSubmit} noValidate={false}>
+      <form className="au-form" onSubmit={handleSubmit} noValidate={false}>
         {notice && (
           <p className="bm-alert bm-alert-info" role="status">
             {notice}
@@ -44,7 +46,7 @@ export default function LoginPage({ notice, onLoggedIn, onBack, onRegister }) {
           </p>
         )}
 
-        <div className="bm-field">
+        <div className="au-field">
           <label className="bm-label" htmlFor="email">
             Email
           </label>
@@ -60,63 +62,46 @@ export default function LoginPage({ notice, onLoggedIn, onBack, onRegister }) {
           />
         </div>
 
-        <div className="bm-field">
-          <label className="bm-label" htmlFor="password">
-            Password
-          </label>
-          <div className="bm-password">
-            <input
-              id="password"
-              className="bm-input"
-              type={showPassword ? "text" : "password"}
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              disabled={submitting}
-            />
+        <PasswordField
+          id="password"
+          label="Password"
+          autoComplete="current-password"
+          value={password}
+          onChange={setPassword}
+          required
+          disabled={submitting}
+        />
+
+        <div className="au-actions">
+          <button
+            type="submit"
+            className="bm-btn bm-btn-primary"
+            disabled={submitting}
+          >
+            {submitting ? "Signing in…" : "Sign in"}
+          </button>
+
+          {onRegister && (
             <button
               type="button"
-              className="bm-password-toggle"
-              onClick={() => setShowPassword((value) => !value)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              aria-pressed={showPassword}
+              className="bm-btn"
+              onClick={onRegister}
               disabled={submitting}
             >
-              <Icon name={showPassword ? "eyeOff" : "eye"} size={18} />
+              Register as an applicant
             </button>
-          </div>
+          )}
+          {onBack && (
+            <button
+              type="button"
+              className="au-link"
+              onClick={onBack}
+              disabled={submitting}
+            >
+              ← Back to home
+            </button>
+          )}
         </div>
-
-        <button
-          type="submit"
-          className="bm-btn bm-btn-primary bm-btn-block"
-          disabled={submitting}
-        >
-          {submitting ? "Signing in…" : "Sign in"}
-        </button>
-
-        {onRegister && (
-          <button
-            type="button"
-            className="bm-btn"
-            onClick={onRegister}
-            disabled={submitting}
-          >
-            Register as an applicant
-          </button>
-        )}
-        {onBack && (
-          <button
-            type="button"
-            className="bm-link"
-            onClick={onBack}
-            disabled={submitting}
-            style={{ alignSelf: "center" }}
-          >
-            ← Back to home
-          </button>
-        )}
       </form>
     </AuthLayout>
   );
