@@ -13,6 +13,7 @@ import driverRoutes from "./modules/drivers/routes.js";
 import scheduleRoutes from "./modules/scheduling/routes.js";
 import recruitmentRoutes from "./modules/recruitment/routes.js";
 import notificationRoutes from "./modules/notifications/routes.js";
+import reportRoutes from "./modules/reporting/routes.js";
 
 // Connects Notifications to Scheduling and to the modules that supply recipients
 // and alerts (ADR-009). Wiring only: no timers are started here.
@@ -58,6 +59,7 @@ app.use("/api/v1/drivers", driverRoutes);
 app.use("/api/v1/schedules", scheduleRoutes);
 app.use("/api/v1/recruitment", recruitmentRoutes);
 app.use("/api/v1/notifications", notificationRoutes);
+app.use("/api/v1/reports", reportRoutes);
 
 app.use((req, res) =>
   res.status(404).json({
