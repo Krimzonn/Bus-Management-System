@@ -1,8 +1,13 @@
+@import "./glass.css";
+
 /* =====================================================================
    Accessibility refinements (Phase 5.4). Loaded last (main.jsx), after
    design-system.css. Only adds what an actual issue needs. Uses the
    existing tokens. No animation is added, so prefers-reduced-motion is
    unaffected.
+
+   Phase 5.6: the @import above loads styles/glass.css here, so the glass
+   rules come after every feature stylesheet without touching main.jsx.
    ===================================================================== */
 
 /* ---- Scrollable table regions made focusable by useScrollableRegions ----
