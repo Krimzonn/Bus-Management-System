@@ -5,11 +5,13 @@
    Rules of this file:
    - It restyles only primitives that look correct on dark AND on the
      legacy light panels (buttons, inputs, alerts, labels), plus the
-     shared chrome (sidebar, top bar, auth surfaces).
+     shared auth surfaces.
    - Surface-dependent pieces are NEW classes: bm-card, bm-badge,
      bm-status, bm-skeleton, bm-spinner, bm-empty-state.
    - Feature-scoped rules (.rt-page .x, .dr-page .x ...) still win where
      they are more specific. That is intentional until Phase 4.
+   - The application shell (sidebar, topbar, drawer, skip link) is styled in
+     layouts/appShell.css (Phase 2), not here.
    ===================================================================== */
 
 /* ---------------------------------------------------------------------
@@ -137,13 +139,9 @@
   border-top-color: var(--bm-color-text-on-primary);
 }
 
-/* Focus (shared chrome on dark surfaces) */
+/* Focus (buttons and the password toggle on dark surfaces) */
 .bm-btn:focus-visible,
-.bm-password-toggle:focus-visible,
-.bm-nav-item:focus-visible,
-.bm-signout:focus-visible,
-.bm-menu-btn:focus-visible,
-.bm-sidebar-close:focus-visible {
+.bm-password-toggle:focus-visible {
   outline: var(--bm-focus-ring-width) solid var(--bm-color-focus);
   outline-offset: var(--bm-focus-ring-offset);
 }
@@ -592,13 +590,9 @@
 }
 
 /* ---------------------------------------------------------------------
-   Shared chrome re-skin (colors only, no layout or markup changes)
+   Shared auth chrome re-skin (colors only, no layout or markup changes).
+   The authenticated shell is styled in layouts/appShell.css.
    --------------------------------------------------------------------- */
-.bm-skip {
-  color: var(--bm-color-text);
-  background: var(--bm-color-surface);
-  border: 1px solid var(--bm-color-primary);
-}
 
 /* Logo mark is shared by the sidebar and the auth brand panel */
 .bm-logo-mark {
@@ -608,76 +602,6 @@
 
 .bm-logo-name {
   color: var(--bm-color-text);
-}
-
-/* Sidebar */
-.bm-sidebar {
-  background: var(--bm-color-bg);
-  border-right: 1px solid var(--bm-color-border);
-}
-
-.bm-nav-heading {
-  color: var(--bm-color-text-muted);
-}
-
-.bm-nav-item,
-.bm-signout,
-.bm-sidebar-close {
-  color: var(--bm-color-text-secondary);
-}
-
-.bm-nav-item:hover:not(:disabled),
-.bm-signout:hover:not(:disabled) {
-  color: var(--bm-color-text);
-  background: var(--bm-color-surface-hover);
-}
-
-.bm-nav-item.is-active {
-  color: var(--bm-color-text);
-  background: var(--bm-color-primary-soft);
-}
-
-.bm-nav-item.is-active::before {
-  background: var(--bm-color-accent);
-}
-
-.bm-sidebar-foot {
-  border-top: 1px solid var(--bm-color-border);
-}
-
-.bm-user-avatar {
-  color: var(--bm-color-text-on-primary);
-  background: var(--bm-color-accent);
-}
-
-.bm-user-email {
-  color: var(--bm-color-text);
-}
-
-.bm-user-role {
-  color: var(--bm-color-text-muted);
-}
-
-/* Top bar */
-.bm-topbar {
-  background: rgba(9, 11, 10, 0.9);
-  border-bottom: 1px solid var(--bm-color-border);
-}
-
-.bm-topbar-title {
-  color: var(--bm-color-text);
-}
-
-.bm-menu-btn {
-  color: var(--bm-color-text);
-  background: var(--bm-color-surface);
-  border-color: var(--bm-color-border-strong);
-}
-
-.bm-role-chip {
-  color: var(--bm-color-text-secondary);
-  background: var(--bm-color-surface);
-  border-color: var(--bm-color-border);
 }
 
 /* Auth and full-page centered states */

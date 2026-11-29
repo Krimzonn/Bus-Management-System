@@ -1,0 +1,463 @@
+/* =====================================================================
+   Application shell: sidebar, topbar, drawer, content offset.
+   Owned by layouts/AppShell.jsx. Uses Phase 1 tokens (styles/tokens.css).
+   Sizes live in the --bm-shell-* variables below; nothing else hard-codes
+   the sidebar width. Above 900px the sidebar is 240px (expanded) or 72px
+   (collapsed). At 900px and below it is an off-canvas drawer and is never
+   icon-only.
+   ===================================================================== */
+
+.bm-app {
+  --bm-shell-sidebar-w: 240px;
+  --bm-shell-sidebar-w-collapsed: 72px;
+  --bm-shell-drawer-w: 280px;
+  --bm-shell-topbar-h: 56px;
+  --bm-shell-sidebar-current: var(--bm-shell-sidebar-w);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.bm-app[data-collapsed="true"] {
+  --bm-shell-sidebar-current: var(--bm-shell-sidebar-w-collapsed);
+}
+
+/* ---- Skip link ---- */
+.bm-skip {
+  position: fixed;
+  left: var(--bm-space-3);
+  top: -48px;
+  z-index: var(--bm-z-toast);
+  padding: var(--bm-space-2) var(--bm-space-3);
+  color: var(--bm-color-text);
+  background: var(--bm-color-surface);
+  border: 1px solid var(--bm-color-primary);
+  border-radius: var(--bm-radius-md);
+}
+.bm-skip:focus {
+  top: var(--bm-space-3);
+}
+
+/* ---- Sidebar ---- */
+.bm-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: var(--bm-z-sidebar);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-4);
+  width: var(--bm-shell-sidebar-current);
+  padding: var(--bm-space-4) var(--bm-space-3);
+  overflow: hidden;
+  color: var(--bm-color-text-secondary);
+  background: var(--bm-color-surface);
+  border-right: 1px solid var(--bm-color-border);
+  transition: width var(--bm-duration-slow) var(--bm-ease);
+}
+
+/* Icons keep the same horizontal position in both states: the logo mark,
+   nav icons and avatar are all centred 36px from the sidebar edge. */
+.bm-sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bm-space-2);
+  min-height: 36px;
+  padding: 0 6px;
+}
+
+.bm-sidebar-close {
+  display: none;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: var(--bm-color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--bm-radius-md);
+  cursor: pointer;
+  transition:
+    background-color var(--bm-duration-fast) var(--bm-ease),
+    color var(--bm-duration-fast) var(--bm-ease);
+}
+.bm-sidebar-close:hover {
+  color: var(--bm-color-text);
+  background: var(--bm-color-surface-hover);
+}
+.bm-sidebar-close:focus-visible {
+  outline: var(--bm-focus-ring-width) solid var(--bm-color-focus);
+  outline-offset: -2px;
+}
+
+/* ---- Navigation ---- */
+/* The negative margin and matching padding let the active indicator sit on
+   the sidebar edge without being clipped by the nav's own scrolling box. */
+.bm-nav {
+  flex: 1;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--bm-space-3));
+  padding: 0 var(--bm-space-3);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.bm-nav-group {
+  position: relative;
+}
+.bm-nav-group + .bm-nav-group {
+  margin-top: var(--bm-space-3);
+  padding-top: var(--bm-space-3);
+  border-top: 1px solid var(--bm-color-border);
+}
+
+.bm-nav-heading {
+  display: block;
+  padding: 0 15px var(--bm-space-2);
+  font-size: 11px;
+  font-weight: var(--bm-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--bm-color-text-muted);
+}
+
+.bm-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bm-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--bm-space-3);
+  width: 100%;
+  height: 40px;
+  padding: 0 15px;
+  font: inherit;
+  font-size: var(--bm-text-md);
+  font-weight: var(--bm-weight-medium);
+  text-align: left;
+  color: var(--bm-color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--bm-radius-md);
+  cursor: pointer;
+  transition:
+    background-color var(--bm-duration-fast) var(--bm-ease),
+    color var(--bm-duration-fast) var(--bm-ease);
+}
+.bm-nav-item .bm-icon {
+  flex: none;
+}
+.bm-nav-item:hover:not(:disabled) {
+  color: var(--bm-color-text);
+  background: var(--bm-color-surface-hover);
+}
+.bm-nav-item:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.bm-nav-item:focus-visible {
+  outline: var(--bm-focus-ring-width) solid var(--bm-color-focus);
+  outline-offset: -2px;
+}
+
+/* Active page: filled background, brighter text and weight, green icon and a
+   bar on the sidebar edge. The bar and weight mean it does not rely on colour
+   alone. */
+.bm-nav-item.is-active {
+  font-weight: var(--bm-weight-semibold);
+  color: var(--bm-color-text);
+  background: var(--bm-color-primary-soft);
+}
+.bm-nav-item.is-active .bm-icon {
+  color: var(--bm-color-primary);
+}
+.bm-nav-item.is-active::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--bm-space-3));
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  background: var(--bm-color-primary);
+  border-radius: 0 3px 3px 0;
+}
+
+.bm-shell-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Sidebar footer ---- */
+.bm-sidebar-foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-1);
+  padding-top: var(--bm-space-3);
+  border-top: 1px solid var(--bm-color-border);
+}
+
+.bm-user {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 7px var(--bm-space-2);
+}
+.bm-user-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  font-size: var(--bm-text-md);
+  font-weight: var(--bm-weight-semibold);
+  color: var(--bm-color-text-on-primary);
+  background: var(--bm-color-accent);
+  border-radius: 50%;
+}
+.bm-user-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bm-user-email {
+  overflow: hidden;
+  font-size: var(--bm-text-sm);
+  font-weight: var(--bm-weight-medium);
+  color: var(--bm-color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bm-user-role {
+  font-size: var(--bm-text-xs);
+  color: var(--bm-color-text-muted);
+}
+
+/* ---- Collapsed sidebar (desktop only; the JS never sets it on mobile) ---- */
+.bm-app[data-collapsed="true"] .bm-shell-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Tooltip (collapsed sidebar) ---- */
+.bm-tip {
+  position: fixed;
+  z-index: var(--bm-z-popover);
+  padding: 6px var(--bm-space-3);
+  font-size: var(--bm-text-sm);
+  font-weight: var(--bm-weight-medium);
+  white-space: nowrap;
+  color: var(--bm-color-text);
+  background: var(--bm-color-surface-raised);
+  border: 1px solid var(--bm-color-border-strong);
+  border-radius: var(--bm-radius-sm);
+  box-shadow: var(--bm-shadow-md);
+  transform: translateY(-50%);
+  pointer-events: none;
+  animation: bm-shell-tip-in var(--bm-duration-fast) var(--bm-ease);
+}
+@keyframes bm-shell-tip-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- Main column ---- */
+.bm-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-left: var(--bm-shell-sidebar-current);
+  transition: margin-left var(--bm-duration-slow) var(--bm-ease);
+}
+
+/* ---- Topbar ---- */
+.bm-topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--bm-z-topbar);
+  display: flex;
+  align-items: center;
+  gap: var(--bm-space-3);
+  height: var(--bm-shell-topbar-h);
+  padding: 0 var(--bm-space-6);
+  background: color-mix(in srgb, var(--bm-color-bg) 90%, transparent);
+  border-bottom: 1px solid var(--bm-color-border);
+  backdrop-filter: blur(6px);
+}
+
+.bm-shell-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  color: var(--bm-color-text-secondary);
+  background: var(--bm-color-surface);
+  border: 1px solid var(--bm-color-border-strong);
+  border-radius: var(--bm-radius-md);
+  cursor: pointer;
+  transition:
+    background-color var(--bm-duration-fast) var(--bm-ease),
+    border-color var(--bm-duration-fast) var(--bm-ease),
+    color var(--bm-duration-fast) var(--bm-ease);
+}
+.bm-shell-toggle:hover {
+  color: var(--bm-color-text);
+  background: var(--bm-color-surface-hover);
+  border-color: var(--bm-color-border-hover);
+}
+.bm-shell-toggle:focus-visible {
+  outline: var(--bm-focus-ring-width) solid var(--bm-color-focus);
+  outline-offset: var(--bm-focus-ring-offset);
+}
+
+.bm-topbar-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: var(--bm-weight-semibold);
+  color: var(--bm-color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bm-role-chip {
+  flex: none;
+  max-width: 40vw;
+  padding: 3px 10px;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: var(--bm-weight-medium);
+  color: var(--bm-color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--bm-color-surface);
+  border: 1px solid var(--bm-color-border);
+  border-radius: var(--bm-radius-pill);
+}
+
+/* ---- Content area ---- */
+.bm-content {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 20px 24px;
+}
+/* The Audit page brings its own padding and background; avoid doubling them. */
+.bm-content > .al {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+.bm-content img {
+  max-width: 100%;
+}
+
+/* ---- Scrim (mobile drawer backdrop) ---- */
+.bm-scrim {
+  display: none;
+}
+
+@media (max-height: 800px) and (min-width: 901px) {
+  .bm-content {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+}
+
+/* ---- Mobile drawer ---- */
+@media (max-width: 900px) {
+  .bm-main {
+    margin-left: 0;
+  }
+
+  .bm-sidebar {
+    z-index: var(--bm-z-drawer);
+    width: min(var(--bm-shell-drawer-w), 86vw);
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition:
+      transform var(--bm-duration-slow) var(--bm-ease),
+      visibility 0s linear var(--bm-duration-slow);
+  }
+  .bm-app[data-drawer="open"] .bm-sidebar {
+    visibility: visible;
+    transform: none;
+    box-shadow: var(--bm-shadow-lg);
+    transition:
+      transform var(--bm-duration-slow) var(--bm-ease),
+      visibility 0s;
+  }
+
+  .bm-sidebar-close {
+    display: grid;
+  }
+  .bm-collapse-btn {
+    display: none;
+  }
+
+  .bm-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: var(--bm-z-scrim);
+    visibility: hidden;
+    background: var(--bm-color-overlay);
+    opacity: 0;
+    transition:
+      opacity var(--bm-duration-slow) var(--bm-ease),
+      visibility 0s linear var(--bm-duration-slow);
+  }
+  .bm-app[data-drawer="open"] .bm-scrim {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity var(--bm-duration-slow) var(--bm-ease);
+  }
+
+  .bm-topbar {
+    padding: 0 var(--bm-space-4);
+  }
+  .bm-content {
+    padding: var(--bm-space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-sidebar,
+  .bm-main,
+  .bm-scrim,
+  .bm-nav-item,
+  .bm-shell-toggle,
+  .bm-sidebar-close {
+    transition: none;
+  }
+  .bm-tip {
+    animation: none;
+  }
+}
