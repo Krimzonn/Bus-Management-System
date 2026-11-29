@@ -4,15 +4,14 @@
    which point at the Phase 1 tokens, so the feature can be restyled in one
    place. The panel is portaled to <body>, so the variables are declared on
    every top-level ntf element.
-   Phase 4.1: dark premium surfaces. Positioning, animation, portal and
-   responsive behaviour are unchanged.
+   Phase 5.3.6: opaque dark surfaces. Legacy navy variables removed, literal
+   green rgba values replaced by tokens, layers use the Phase 5.2 scale.
+   Positioning, animation, portal and responsive behaviour are unchanged.
    ===================================================================== */
 
 .ntf-bell,
 .ntf-panel,
 .ntf-scrim {
-  --ntf-navy: var(--bm-color-text);
-  --ntf-navy-2: var(--bm-color-primary);
   --ntf-gold: var(--bm-color-accent);
   --ntf-surface: var(--bm-color-surface);
   --ntf-raised: var(--bm-color-surface-raised);
@@ -22,7 +21,12 @@
   --ntf-text: var(--bm-color-text);
   --ntf-text-2: var(--bm-color-text-secondary);
   --ntf-text-3: var(--bm-color-text-muted);
-  --ntf-unread-bg: rgba(69, 227, 125, 0.07);
+  --ntf-unread-bg: color-mix(in srgb, var(--bm-color-primary) 7%, transparent);
+  --ntf-unread-hover: color-mix(
+    in srgb,
+    var(--bm-color-primary) 11%,
+    transparent
+  );
   --ntf-danger: var(--bm-color-danger);
   --ntf-shadow: var(--bm-shadow-lg), 0 0 0 1px rgba(0, 0, 0, 0.35);
   --ntf-dur: 160ms;
@@ -108,7 +112,7 @@
   position: fixed;
   top: 64px;
   right: 16px;
-  z-index: 150;
+  z-index: var(--bm-layer-floating);
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -226,8 +230,11 @@
   animation: ntf-item-in 200ms ease-out both;
   animation-delay: calc(var(--ntf-i, 0) * 20ms);
 }
+/* The unread tint is layered over the opaque surface so the row stays opaque. */
 .ntf-item.is-unread {
-  background: var(--ntf-unread-bg);
+  background:
+    linear-gradient(var(--ntf-unread-bg), var(--ntf-unread-bg)),
+    var(--ntf-surface);
   box-shadow: inset 3px 0 0 var(--bm-color-primary);
 }
 .ntf-item-btn {
@@ -247,7 +254,7 @@ button.ntf-item-btn {
   transition: background-color var(--ntf-dur);
 }
 button.ntf-item-btn:hover {
-  background: rgba(69, 227, 125, 0.06);
+  background: var(--ntf-unread-hover);
 }
 button.ntf-item-btn[aria-disabled="true"] {
   cursor: progress;
@@ -548,7 +555,7 @@ button.ntf-item-btn[aria-disabled="true"] {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 140;
+    z-index: calc(var(--bm-layer-floating) - 10);
     background: var(--bm-color-overlay);
     animation: ntf-fade var(--ntf-dur) ease-out both;
   }
@@ -581,6 +588,17 @@ button.ntf-item-btn[aria-disabled="true"] {
   }
   .ntf-item-top {
     flex-wrap: wrap;
+  }
+}
+
+/* ---- Forced colours: unread state must not rely on tint alone ---- */
+@media (forced-colors: active) {
+  .ntf-item.is-unread {
+    border-inline-start: 3px solid Highlight;
+  }
+  .ntf-panel,
+  .ntf-bell {
+    border-color: CanvasText;
   }
 }
 

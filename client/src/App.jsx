@@ -206,7 +206,7 @@ export default function App() {
     return (
       <main className="bm-center">
         <div className="bm-center-card">
-          <h1 className="bm-auth-title">Bus Management System</h1>
+          <h1 className="bm-auth-title">Al-Medinah Travels</h1>
           <p className="bm-alert bm-alert-error" role="alert">
             {startupError}
           </p>

@@ -2,8 +2,7 @@
    Global base styles.
    Tokens come first. The legacy variable names (--text, --text-h, --bg,
    --border, --code-bg, --accent, --mono...) are kept as aliases because
-   theme.css re-declares them inside .bm-main (which stays light until
-   the module pages are redesigned) and AccountsPage reads them.
+   theme.css, AccountsPage and several module stylesheets still read them.
    ===================================================================== */
 
 @import "./styles/tokens.css";
@@ -59,9 +58,7 @@ body {
   box-sizing: border-box;
 }
 
-/* ---- Typography ----
-   Heading color deliberately reads var(--text-h): theme.css re-declares it
-   inside .bm-main so unmigrated (light) module pages keep dark headings. */
+/* ---- Typography ---- */
 h1,
 h2,
 h3,
@@ -128,36 +125,23 @@ code {
 }
 
 /* ---- Default keyboard focus (zero specificity: components can override) ----
-   Phase 5.2: the ring colour is the surface-aware --bm-focus-ring-color
-   (neon green by default, dark green on the legacy light canvas; see the
-   scoping block below). */
+   The ring colour is the surface-aware --bm-focus-ring-color (neon green by
+   default). */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: var(--bm-focus-ring-width) solid var(--bm-focus-ring-color);
   outline-offset: var(--bm-focus-ring-offset);
 }
 
-/* ---- Surface-aware focus (Phase 5.2) ----
-   .bm-main is the legacy light canvas, so focus rings inside it use the
-   dark-green on-light colour, and fields get an extra outline (see
-   design-system.css). The dark islands inside it, and the top bar, switch
-   back to neon. .bm-surface-light / .bm-surface-dark are explicit opt-ins
-   for future use. Kept as separate rules: :has() inside a selector list
-   would invalidate the whole list in browsers that lack :has(). */
-.bm-main,
+/* ---- Surface-aware focus ----
+   Phase 5.3.7: .bm-main is a dark canvas now, so it no longer switches to the
+   on-light colour. These two classes remain as explicit opt-ins for a future
+   genuinely light surface (for example a printable view). */
 .bm-surface-light {
   --bm-focus-ring-color: var(--bm-focus-ring-color-on-light);
   --bm-focus-field-ring-width: 2px;
 }
 
-.bm-main .bm-home,
-.bm-main .accounts,
-.bm-main .bm-topbar,
 .bm-surface-dark {
-  --bm-focus-ring-color: var(--bm-focus-ring-color-on-dark);
-  --bm-focus-field-ring-width: 0px;
-}
-
-.bm-main:has(.bm-home) {
   --bm-focus-ring-color: var(--bm-focus-ring-color-on-dark);
   --bm-focus-field-ring-width: 0px;
 }
@@ -178,11 +162,10 @@ code {
   }
 }
 
-/* ---- Accessibility utilities (Phase 5.2) ----
-   Shared screen-reader-only text. Previously defined in
-   features/buses/buses.css and relied on by the Accounts, Audit, Drivers
-   and Buses pages. Module-specific variants (.rpt-sr-only, .mt-sr-only,
-   .fu-sr-only, .sc-sr-only, .ntf-sr) are intentionally left in place. */
+/* ---- Accessibility utilities ----
+   Shared screen-reader-only text. Module-specific variants (.rpt-sr-only,
+   .mt-sr-only, .fu-sr-only, .sc-sr-only, .ntf-sr) are intentionally left in
+   place. */
 .sr-only {
   position: absolute;
   width: 1px;

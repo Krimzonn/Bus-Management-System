@@ -5,6 +5,11 @@
    the sidebar width. Above 900px the sidebar is 240px (expanded) or 72px
    (collapsed). At 900px and below it is an off-canvas drawer and is never
    icon-only.
+
+   Phase 5.3.7: .bm-main is now the single dark canvas for every page. The
+   per-module ".bm-main:has(.xx-page)" overrides are redundant. The legacy
+   variable aliases (--text, --text-h ...) are re-declared here with dark
+   values so global headings and any legacy consumer stay readable.
    ===================================================================== */
 
 .bm-app {
@@ -15,6 +20,9 @@
   --bm-shell-sidebar-current: var(--bm-shell-sidebar-w);
   min-height: 100vh;
   min-height: 100dvh;
+  color-scheme: dark;
+  --bm-focus-ring-color: var(--bm-focus-ring-color-on-dark);
+  --bm-focus-field-ring-width: 0px;
 }
 
 .bm-app[data-collapsed="true"] {
@@ -282,7 +290,10 @@
   }
 }
 
-/* ---- Main column ---- */
+/* ---- Main column: the single dark canvas for every page ----
+   Specificity (.bm-app .bm-main) is deliberately higher than the legacy
+   ".bm-main" rule in theme.css, so the dark canvas wins regardless of
+   stylesheet order. The legacy variable aliases are given dark values. */
 .bm-main {
   display: flex;
   flex-direction: column;
@@ -291,6 +302,23 @@
   min-height: 100dvh;
   margin-left: var(--bm-shell-sidebar-current);
   transition: margin-left var(--bm-duration-slow) var(--bm-ease);
+}
+
+.bm-app .bm-main {
+  --text: var(--bm-color-text-secondary);
+  --text-h: var(--bm-color-text);
+  --bg: var(--bm-color-bg);
+  --border: var(--bm-color-border);
+  --code-bg: var(--bm-color-surface-raised);
+  --accent: var(--bm-color-primary);
+  --accent-bg: var(--bm-color-primary-soft);
+  --accent-border: var(--bm-color-primary-border);
+  --shadow: var(--bm-shadow-md);
+  --bm-focus-ring-color: var(--bm-focus-ring-color-on-dark);
+  --bm-focus-field-ring-width: 0px;
+  color: var(--bm-color-text-secondary);
+  background: var(--bm-ambient-canvas);
+  color-scheme: dark;
 }
 
 /* ---- Topbar ---- */
@@ -445,6 +473,21 @@
   }
   .bm-content {
     padding: var(--bm-space-4);
+  }
+}
+
+/* Forced colours: the active bar and the icon-only tooltip need real borders. */
+@media (forced-colors: active) {
+  .bm-nav-item.is-active::before {
+    background: Highlight;
+  }
+  .bm-nav-item.is-active {
+    outline: 1px solid Highlight;
+  }
+  .bm-sidebar,
+  .bm-topbar,
+  .bm-tip {
+    border-color: CanvasText;
   }
 }
 
